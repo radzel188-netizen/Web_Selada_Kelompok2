@@ -976,7 +976,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <span id="cnnDailyPhotoBadge" class="text-xs px-3 py-1.5 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-500/40 font-semibold flex items-center gap-1.5">
-                        <span>📸</span> Foto Masuk LSTM Hari Ini: <b id="cnnDailyPhotoCount">0</b>/25
+                        <span>📸</span> Foto Latih CNN → LSTM: <b id="cnnDailyPhotoCount">0</b> Foto
                     </span>
                     <span id="cnnBadgeStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 text-gray-400 border border-slate-700 font-semibold flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span> Standby: Menunggu Citra
@@ -1131,7 +1131,7 @@
                                 <span id="cnnSkorKematanganFormulaBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-950/70 text-purple-300 border border-purple-500/30">Skor K = 0.0%</span>
                             </div>
                             <p class="font-mono text-[10px] text-gray-400 leading-relaxed">
-                                • <b>Lebar Daun (L)</b> = (X<sub>max</sub> − X<sub>min</sub>) ÷ 40 px/cm &nbsp;|&nbsp; <b>Indeks Kematangan (K)</b> = min(100%, (0.70 × (L / 20 cm) + 0.30 × RasioHijau) × 100%)
+                                • <b>Lebar Kanopi Efektif (L)</b> = (L<sub>norm</sub> &times; min(1, &rho; / 0.45)) &divide; 24 px/cm &nbsp;|&nbsp; <b>Indeks Kematangan (K)</b> = min(100%, (0.85 &times; (L / 20 cm) + 0.15 &times; RasioHijau) &times; 100%)
                             </p>
                             <p class="text-[10px] text-gray-400">
                                 • <span class="text-sky-300 font-semibold">Belum Siap Panen</span>: L &lt; 12 cm (K &lt; 60%) &nbsp;•&nbsp;
@@ -1211,6 +1211,37 @@
                 </div>
                 <div class="h-64 w-full">
                     <canvas id="cnnBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Panel Perbandingan Upload Foto CNN (Tanpa Batas Maksimal & Tanpa Ketergantungan Jam Upload) -->
+            <div class="glass p-6 rounded-3xl shadow-xl border border-indigo-500/30 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div>
+                        <h4 class="text-sm font-bold text-indigo-300 flex items-center gap-2">
+                            <span>📈</span> Perbandingan Foto Upload CNN (Pelatihan &amp; Evaluasi Berkelanjutan)
+                        </h4>
+                        <p class="text-[11px] text-gray-400">Membandingkan hasil deteksi antar foto selada yang diunggah (Lebar Daun, Skor Kematangan, &amp; Selisih Pertumbuhan) tanpa batas jumlah foto harian.</p>
+                    </div>
+                    <button onclick="resetCnnComparison()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-rose-950/70 text-gray-300 hover:text-rose-300 border border-slate-700 hover:border-rose-500/40 transition">
+                        🗑️ Reset Perbandingan
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-gray-400 text-[11px] uppercase">
+                                <th class="py-2 px-3">Foto Ke-</th>
+                                <th class="py-2 px-3">Lebar Daun (L)</th>
+                                <th class="py-2 px-3">Selisih (ΔL)</th>
+                                <th class="py-2 px-3">Skor Kematangan (K)</th>
+                                <th class="py-2 px-3">Fase Panen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cnnComparisonBody" class="divide-y divide-slate-800/60 text-gray-200">
+                            <tr><td colspan="5" class="py-4 text-center text-gray-500 italic">Belum ada foto selada yang diunggah untuk dibandingkan.</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -2594,8 +2625,8 @@
                         // Rumus Jurnal: Excess Green Index ExG = 2*G - R - B
                         const exg = (2 * g) - r - b;
 
-                        // Deteksi piksel kanopi daun
-                        if (exg > 15 && g > r && g > b) {
+                        // Deteksi piksel kanopi daun selada murni (filter benda sekitar abu-abu/biru/bak tanam dengan g-r >= 6, g-b >= 14, sat >= 0.12, hue 48-128)
+                        if (exg > 20 && (g - r) >= 6 && (g - b) >= 14 && sat >= 0.12 && hue >= 48 && hue <= 128) {
                             totalPlantPixels++;
                             if (x < minX) minX = x;
                             if (x > maxX) maxX = x;
@@ -2658,7 +2689,7 @@
                     const avgTexture = textureDiffSum / Math.max(1, textureSamples);
 
                     let rejectReason = "";
-                    if (plantCoverage < 0.035 || totalPlantPixels < 1200 || density < 0.06) {
+                    if (plantCoverage < 0.012 || totalPlantPixels < 500 || density < 0.03) {
                         rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (kanopi daun hijau tidak ditemukan / terlalu kecil).";
                     } else if (lettuceHueRatio < 0.45 || otherPlantRatio > 0.48) {
                         rejectReason = "Spektrum warna daun tidak sesuai karakteristik Selada Keriting (terdeteksi tanaman jenis lain / bukan selada).";
@@ -2701,14 +2732,17 @@ Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan ga
                     if (phSeg) phSeg.classList.add('hidden');
                     if (segCanvas) segCanvas.classList.remove('hidden');
 
-                    // 4. Hitung Lebar Daun Terukur (L) & Indeks Kematangan (K) dengan Rumus Resmi
+                    // 4. Hitung Lebar Kanopi Efektif (L) & Indeks Kematangan (K) Terkalibrasi Resolusi & Kerapatan Daun
                     const boundingWidthPx = Math.max(1, maxX - minX);
-                    const ppcm = 40.0;
-                    const lebar_cm = parseFloat((boundingWidthPx / ppcm).toFixed(2));
+                    const normWidthPx = (boundingWidthPx / Math.max(1, segCanvas.width)) * 640.0;
+                    const densityFactor = Math.min(1.0, density / 0.40);
+                    const effWidthPx = normWidthPx * densityFactor;
+                    const ppcmRef = 24.0;
+                    const lebar_cm = parseFloat((effWidthPx / ppcmRef).toFixed(2));
                     const greenScoreNorm = greenCount / Math.max(1, totalPlantPixels);
 
-                    // Rumus Indeks Kematangan: K = min(100, (0.70 * (L / 20.0) + 0.30 * greenScoreNorm) * 100)
-                    const skorPanen = parseFloat(Math.min(100, Math.max(5, ((0.70 * Math.min(1.15, lebar_cm / 20.0)) + (0.30 * greenScoreNorm)) * 100)).toFixed(1));
+                    // Rumus Indeks Kematangan: K = min(100, (0.85 * min(1.05, L / 20.0) + 0.15 * greenScoreNorm) * 100)
+                    const skorPanen = parseFloat(Math.min(100, Math.max(5, ((0.85 * Math.min(1.05, lebar_cm / 20.0)) + (0.15 * greenScoreNorm)) * 100)).toFixed(1));
 
                     if (document.getElementById('cnnSkorKematanganFormulaBadge')) {
                         document.getElementById('cnnSkorKematanganFormulaBadge').innerText = `Skor K = ${skorPanen}%`;
@@ -2759,7 +2793,7 @@ Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan ga
                         document.getElementById('cnnLebarDaunTerukur').innerText = lebar_cm + " cm";
                     }
                     if (document.getElementById('cnnLebarFormula')) {
-                        document.getElementById('cnnLebarFormula').innerText = `${boundingWidthPx} px ÷ 40 px/cm = ${lebar_cm} cm`;
+                        document.getElementById('cnnLebarFormula').innerText = `${Math.round(effWidthPx)} px (ρ=${(density*100).toFixed(0)}%) ÷ 24 px/cm = ${lebar_cm} cm`;
                     }
 
                     // Update 3 Horizontal Progress Bars
@@ -2810,37 +2844,36 @@ Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan ga
 
                     sessionCnnTriggered = true;
 
-                    // 11. OTOMATIS MASUK KE PREDIKSI LSTM & JALANKAN PREDIKSI (Maksimal 25 Foto per Hari)
-                    const _nowLocal = new Date();
-                    const todayKey = `${_nowLocal.getFullYear()}-${String(_nowLocal.getMonth() + 1).padStart(2, '0')}-${String(_nowLocal.getDate()).padStart(2, '0')}`;
-                    let dailyTracker = { date: todayKey, count: 0 };
+                    // 11. OTOMATIS MASUK KE PREDIKSI LSTM & PERBANDINGAN FOTO CNN (Tanpa Batas Maksimal & Tanpa Ketergantungan Jam)
+                    let totalCnnPhotos = 0;
                     try {
-                        const saved = JSON.parse(localStorage.getItem('selada_lstm_daily_photos') || '{}');
-                        if (saved.date === todayKey) dailyTracker = saved;
+                        totalCnnPhotos = parseInt(localStorage.getItem('selada_cnn_total_photos') || '0', 10) || 0;
                     } catch (err) {}
+                    totalCnnPhotos += 1;
+                    try { localStorage.setItem('selada_cnn_total_photos', String(totalCnnPhotos)); } catch (err) {}
+                    updateDailyPhotoBadges(totalCnnPhotos);
 
-                    if (dailyTracker.count >= 25) {
-                        updateDailyPhotoBadges(dailyTracker.count);
-                        alert(`ℹ️ Foto selada berhasil dianalisis di CNN!\n\nCatatan: Batas maksimal 25 foto masuk ke prediksi otomatis LSTM untuk hari ini (${todayKey}) sudah tercapai (25/25).`);
-                    } else {
-                        dailyTracker.count += 1;
-                        localStorage.setItem('selada_lstm_daily_photos', JSON.stringify(dailyTracker));
-                        updateDailyPhotoBadges(dailyTracker.count);
+                    // Simpan ke daftar perbandingan foto CNN
+                    tambahPerbandinganCnn({
+                        no: totalCnnPhotos,
+                        lebar_cm: lebar_cm,
+                        skor: skorPanen,
+                        fase: fase
+                    });
 
-                        // Masukkan foto ke 4 kartu prediksi LSTM & langsung jalankan prediksi LSTM
-                        for (let h = 1; h <= 4; h++) {
-                            const lImg = document.getElementById(`lstmImgH${h}`);
-                            const lPh = document.getElementById(`lstmImgPlaceholderH${h}`);
-                            if (lImg && lPh) {
-                                lImg.src = uploadedImageBase64;
-                                lImg.classList.remove('hidden');
-                                lPh.classList.add('hidden');
-                            }
+                    // Masukkan foto ke 4 kartu prediksi LSTM & langsung jalankan prediksi LSTM
+                    for (let h = 1; h <= 4; h++) {
+                        const lImg = document.getElementById(`lstmImgH${h}`);
+                        const lPh = document.getElementById(`lstmImgPlaceholderH${h}`);
+                        if (lImg && lPh) {
+                            lImg.src = uploadedImageBase64;
+                            lImg.classList.remove('hidden');
+                            lPh.classList.add('hidden');
                         }
+                    }
 
-                        if (typeof jalankanPrediksiLSTMRealtime === 'function') {
-                            jalankanPrediksiLSTMRealtime(dataTerakhir, lastCnnAnalysis);
-                        }
+                    if (typeof jalankanPrediksiLSTMRealtime === 'function') {
+                        jalankanPrediksiLSTMRealtime(dataTerakhir, lastCnnAnalysis);
                     }
                 };
                 img.src = event.target.result;
@@ -2913,11 +2946,63 @@ Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan ga
         }
 
 
+        let cnnComparisonList = [];
+        try {
+            cnnComparisonList = JSON.parse(localStorage.getItem('selada_cnn_comparison_list') || '[]');
+        } catch (e) {
+            cnnComparisonList = [];
+        }
+
+        function tambahPerbandinganCnn(item) {
+            const prev = cnnComparisonList.length > 0 ? cnnComparisonList[0] : null;
+            const delta = prev ? parseFloat((item.lebar_cm - prev.lebar_cm).toFixed(2)) : null;
+            cnnComparisonList.unshift({ ...item, delta: delta });
+            if (cnnComparisonList.length > 50) cnnComparisonList = cnnComparisonList.slice(0, 50);
+            try { localStorage.setItem('selada_cnn_comparison_list', JSON.stringify(cnnComparisonList)); } catch (e) {}
+            renderPerbandinganCnn();
+        }
+
+        function renderPerbandinganCnn() {
+            const tbody = document.getElementById('cnnComparisonBody');
+            if (!tbody) return;
+            if (cnnComparisonList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-gray-500 italic">Belum ada foto selada yang diunggah untuk dibandingkan.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = cnnComparisonList.map(row => {
+                let deltaHtml = '<span class="text-gray-400">Baseline</span>';
+                if (row.delta !== null && row.delta !== undefined) {
+                    if (row.delta > 0) deltaHtml = `<span class="text-emerald-400 font-bold">+${row.delta} cm ↑</span>`;
+                    else if (row.delta < 0) deltaHtml = `<span class="text-amber-400 font-bold">${row.delta} cm ↓</span>`;
+                    else deltaHtml = `<span class="text-sky-300 font-semibold">0.00 cm =</span>`;
+                }
+                const faseClass = row.fase === 'Siap Panen' ? 'text-emerald-300 bg-emerald-950/60 border-emerald-500/40' : (row.fase.includes('Sedang') ? 'text-amber-300 bg-amber-950/60 border-amber-500/40' : 'text-sky-300 bg-sky-950/60 border-sky-500/40');
+                return `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-2.5 px-3 font-bold text-indigo-300">Foto #${row.no}</td>
+                        <td class="py-2.5 px-3 font-bold text-white">${row.lebar_cm} cm</td>
+                        <td class="py-2.5 px-3">${deltaHtml}</td>
+                        <td class="py-2.5 px-3 font-semibold text-purple-300">${row.skor}%</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${faseClass}">${row.fase}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function resetCnnComparison() {
+            cnnComparisonList = [];
+            localStorage.removeItem('selada_cnn_comparison_list');
+            localStorage.removeItem('selada_cnn_total_photos');
+            updateDailyPhotoBadges(0);
+            renderPerbandinganCnn();
+        }
+        window.resetCnnComparison = resetCnnComparison;
+
         function updateDailyPhotoBadges(count) {
             const cEl = document.getElementById('cnnDailyPhotoCount');
             if (cEl) cEl.innerText = count;
             const lEl = document.getElementById('lstmDailyPhotoStatus');
-            if (lEl) lEl.innerText = `Foto CNN Hari Ini: ${count} / 25`;
+            if (lEl) lEl.innerText = `Total Foto CNN Terlatih: ${count} Foto`;
         }
 
         function jalankanPrediksiLSTMRealtime(sensorData, cnnData) {
@@ -3764,13 +3849,12 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
                 konekKamera();
             }
 
-            // Pulihkan counter foto harian LSTM & galeri simpan kamera
-            const _nowInit = new Date();
-            const todayKey = `${_nowInit.getFullYear()}-${String(_nowInit.getMonth() + 1).padStart(2, '0')}-${String(_nowInit.getDate()).padStart(2, '0')}`;
+            // Pulihkan counter foto CNN -> LSTM & tabel perbandingan foto CNN
             try {
-                const saved = JSON.parse(localStorage.getItem('selada_lstm_daily_photos') || '{}');
-                updateDailyPhotoBadges(saved.date === todayKey ? (saved.count || 0) : 0);
+                const totalCnn = parseInt(localStorage.getItem('selada_cnn_total_photos') || '0', 10) || 0;
+                updateDailyPhotoBadges(totalCnn);
             } catch (e) {}
+            if (typeof renderPerbandinganCnn === 'function') renderPerbandinganCnn();
             if (typeof renderHasilSimpanKamera === 'function') renderHasilSimpanKamera();
 
             // Default: Tampilkan Dashboard 1 secara full
