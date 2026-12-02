@@ -105,6 +105,10 @@
                     <span class="text-base">📧</span>
                     <span>Kirim Laporan Gmail</span>
                 </button>
+                <a href="Lembar_Catatan_Sidang_Smart_Farming_Kelompok8.pdf" download="Lembar_Catatan_Sidang_Smart_Farming_Kelompok8.pdf" class="w-full text-left p-2.5 rounded-xl bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-700/50 transition flex items-center gap-2.5 font-bold text-xs">
+                    <span class="text-base">📄</span>
+                    <span>Download Catatan Sidang (PDF)</span>
+                </a>
                 <button onclick="pilihDashboard('semua')" class="w-full text-left p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800 border border-slate-700/40 transition flex items-center justify-between text-gray-300">
                     <div class="flex items-center gap-2.5">
                         <span class="text-base">🌟</span>
@@ -485,7 +489,7 @@
                     <small class="text-xs text-gray-400 mt-1 block">Masukkan IP ESP32-CAM pada kolom di atas, lalu klik <b>Konek Kamera</b>.</small>
                 </div>
 
-                <!-- Tombol Kontrol Kamera di Pojok Kiri Bawah: Fullscreen & Download Snapshot -->
+                <!-- Tombol Kontrol Kamera di Pojok Kiri Bawah: Fullscreen, Download Snapshot, & Simpan Kamera -->
                 <div class="absolute bottom-4 left-4 flex flex-wrap items-center gap-2 z-20">
                     <button onclick="toggleFullscreenKamera()" 
                             class="bg-slate-900/85 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl backdrop-blur-md border border-slate-700/80 transition flex items-center gap-1.5 shadow-xl">
@@ -494,14 +498,35 @@
                     </button>
                     <button onclick="simpanSnapshotKamera()" id="btnSnapshotCam"
                             class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl backdrop-blur-md border border-emerald-400/40 transition flex items-center gap-1.5 shadow-xl shadow-emerald-950/40">
-                        <span>📸</span>
+                        <span>📥</span>
                         <span>Download Snapshot (.JPG)</span>
+                    </button>
+                    <button onclick="simpanKameraKeTampilan()" id="btnSimpanKamera"
+                            class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl backdrop-blur-md border border-blue-400/40 transition flex items-center gap-1.5 shadow-xl shadow-blue-950/40">
+                        <span>📸</span>
+                        <span>Simpan Kamera</span>
                     </button>
                 </div>
             </div>
 
+            <!-- Panel Hasil Foto Simpan Kamera (Muncul di Bawah Tampilan Kamera dengan Keterangan Data, Jam, & Tanggal) -->
+            <div id="panelHasilSimpanKamera" class="hidden bg-slate-900/80 p-5 rounded-2xl border border-blue-500/30 space-y-4 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-blue-300 flex items-center gap-2">
+                            <span>🖼️</span> Hasil Foto Simpan Kamera (ESP32-CAM)
+                        </h3>
+                        <p class="text-[11px] text-gray-400">Menampilkan tangkapan foto kamera beserta keterangan data sensor, jam, dan tanggal pengambilan.</p>
+                    </div>
+                    <button onclick="hapusSemuaSimpanKamera()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 hover:bg-rose-950/70 text-gray-300 hover:text-rose-300 border border-slate-700 hover:border-rose-500/40 transition">
+                        🗑️ Bersihkan Foto
+                    </button>
+                </div>
+                <div id="gridHasilSimpanKamera" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
             <p class="text-xs text-gray-400 bg-slate-900/60 p-4 rounded-2xl border border-slate-800">
-                💡 <b>Petunjuk Monitoring:</b> Klik tombol <i>Layar Penuh</i> untuk membesarkan tampilan video stream, atau klik <b>Download Snapshot (.JPG)</b> untuk langsung mengunduh foto tanaman selada keriting ke folder Download laptop Anda. Hasil foto dapat langsung diunggah pada menu <b>Model CNN</b> untuk evaluasi kesehatan dan kematangan daun!
+                💡 <b>Petunjuk Monitoring:</b> Klik tombol <i>Layar Penuh</i> untuk membesarkan video stream, klik <b>Download Snapshot (.JPG)</b> untuk mengunduh foto ke folder Download, atau klik <b>Simpan Kamera</b> untuk menampilkan hasil foto tepat di bawah layar kamera lengkap dengan keterangan data sensor, jam, dan tanggal!
             </p>
         </div>
 
@@ -599,7 +624,8 @@
                     </div>
                     <div class="mt-3 pt-2 border-t border-slate-800/80">
                         <p class="text-[11px] text-gray-400 font-mono" id="lstmLogCountText">0 Log Data Sensor</p>
-                        <span class="text-[9px] text-purple-300">Klik "Ambil Data" untuk memicu LSTM</span>
+                        <p class="text-[10px] text-indigo-300 font-mono" id="lstmDailyPhotoStatus">Foto CNN Hari Ini: 0 / 25</p>
+                        <span class="text-[9px] text-purple-300">Otomatis aktif dari Data Awal / Upload CNN</span>
                     </div>
                 </div>
             </div>
@@ -942,7 +968,10 @@
                     </h2>
                     <p class="text-xs text-gray-400 mt-0.5">Upload foto daun selada, sistem mengukur lebar daun dan memprediksi fase panen</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="cnnDailyPhotoBadge" class="text-xs px-3 py-1.5 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-500/40 font-semibold flex items-center gap-1.5">
+                        <span>📸</span> Foto Masuk LSTM Hari Ini: <b id="cnnDailyPhotoCount">0</b>/25
+                    </span>
                     <span id="cnnBadgeStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 text-gray-400 border border-slate-700 font-semibold flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span> Standby: Menunggu Citra
                     </span>
@@ -954,10 +983,10 @@
 
             <!-- Banner Peringatan Penolakan Jika Terdeteksi Bukan Selada -->
             <div id="alertBukanSelada" class="hidden p-4 rounded-2xl bg-red-950/80 border border-red-500/70 text-red-200 text-xs flex items-center gap-3 shadow-lg">
-                <span class="text-2xl">⚠️</span>
+                <span class="text-2xl">🚫</span>
                 <div>
-                    <b class="text-sm text-red-400 block font-black">DETEKSI DITOLAK: Objek yang diunggah BUKAN tanaman selada keriting!</b>
-                    <span class="text-[11px] text-red-300">Model CNN mendeteksi probabilitas kelas "Bukan Selada" tinggi. Sistem menolak pemrosesan panen untuk melindungi akurasi dataset.</span>
+                    <b class="text-sm text-red-400 block font-black" id="alertBukanSeladaTitle">DETEKSI DITOLAK: Foto yang diunggah BUKAN tanaman selada!</b>
+                    <span class="text-[11px] text-red-300" id="alertBukanSeladaDesc">Menu CNN hanya menerima foto tanaman selada keriting. Tanaman jenis lain dan objek non-tanaman ditolak otomatis.</span>
                 </div>
             </div>
 
@@ -1053,10 +1082,10 @@
 
                                 <!-- 3 Horizontal Progress Bars -->
                                 <div class="space-y-2.5">
-                                    <!-- 1. Masa Pertumbuhan -->
+                                    <!-- 1. Belum Siap Panen (Masa Pertumbuhan) -->
                                     <div>
                                         <div class="flex justify-between text-xs mb-1">
-                                            <span class="text-gray-300 font-medium">Masa Pertumbuhan</span>
+                                            <span class="text-gray-300 font-medium">Belum Siap Panen <span class="text-[10px] text-gray-500">(L &lt; 12 cm)</span></span>
                                             <span class="text-gray-400 font-bold" id="cnnProbTumbuhText">0.0%</span>
                                         </div>
                                         <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
@@ -1064,10 +1093,10 @@
                                         </div>
                                     </div>
 
-                                    <!-- 2. Mendekati Panen -->
+                                    <!-- 2. Sedang / Hampir Siap Panen -->
                                     <div>
                                         <div class="flex justify-between text-xs mb-1">
-                                            <span class="text-gray-300 font-medium">Mendekati Panen</span>
+                                            <span class="text-gray-300 font-medium">Sedang / Hampir Siap Panen <span class="text-[10px] text-gray-500">(12–20 cm)</span></span>
                                             <span class="text-gray-400 font-bold" id="cnnProbDekatText">0.0%</span>
                                         </div>
                                         <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
@@ -1078,7 +1107,7 @@
                                     <!-- 3. Siap Panen -->
                                     <div>
                                         <div class="flex justify-between text-xs mb-1">
-                                            <span class="text-gray-300 font-medium">Siap Panen</span>
+                                            <span class="text-gray-300 font-medium">Siap Panen <span class="text-[10px] text-gray-500">(L &ge; 20 cm)</span></span>
                                             <span class="text-purple-300 font-bold" id="cnnProbSiapText">0.0%</span>
                                         </div>
                                         <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden shadow-inner">
@@ -1087,6 +1116,22 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Kotak Rumus Penentuan Kematangan CNN -->
+                        <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-purple-500/25 text-[11px] text-gray-300 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-purple-300 flex items-center gap-1.5"><span>📐</span> Rumus Penentuan Tingkat Kematangan CNN</span>
+                                <span id="cnnSkorKematanganFormulaBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-950/70 text-purple-300 border border-purple-500/30">Skor K = 0.0%</span>
+                            </div>
+                            <p class="font-mono text-[10px] text-gray-400 leading-relaxed">
+                                • <b>Lebar Daun (L)</b> = (X<sub>max</sub> − X<sub>min</sub>) ÷ 40 px/cm &nbsp;|&nbsp; <b>Indeks Kematangan (K)</b> = min(100%, (0.70 × (L / 20 cm) + 0.30 × RasioHijau) × 100%)
+                            </p>
+                            <p class="text-[10px] text-gray-400">
+                                • <span class="text-sky-300 font-semibold">Belum Siap Panen</span>: L &lt; 12 cm (K &lt; 60%) &nbsp;•&nbsp;
+                                  <span class="text-amber-300 font-semibold">Sedang / Hampir Siap Panen</span>: 12 &le; L &lt; 20 cm (60% &le; K &lt; 90%) &nbsp;•&nbsp;
+                                  <span class="text-emerald-300 font-semibold">Siap Panen</span>: L &ge; 20 cm (K &ge; 90%)
+                            </p>
                         </div>
                     </div>
 
@@ -1218,6 +1263,27 @@
                         <button onclick="simpanPengaturanCam()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold text-xs transition shadow-lg shadow-emerald-600/30">
                             Simpan IP Kamera
                         </button>
+                    </div>
+                </div>
+
+                <!-- 4. Download Lembar Panduan Sidang PDF (1 Lembar) -->
+                <div class="glass p-5 rounded-2xl border border-indigo-500/40 bg-gradient-to-br from-indigo-950/40 to-slate-900/60 flex flex-col justify-between md:col-span-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                        <h3 class="text-sm font-bold text-indigo-300 flex items-center gap-2">
+                            <span>📄</span> Lembar Catatan Sidang & Rangkuman Kodingan (1 Lembar PDF)
+                        </h3>
+                        <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold w-fit">
+                            Format Resmi Kelompok 8
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-300 mb-3 leading-relaxed">
+                        Dokumen cheat-sheet resmi 1 halaman A4 siap cetak yang merangkum arsitektur hardware IoT (ESP32 & ESP32-CAM), rumus ExG klorofil CNN, proyeksi 4 hari LSTM, serta <b>prediksi pertanyaan dosen penguji beserta kunci jawabannya</b>.
+                    </p>
+                    <div>
+                        <a href="Lembar_Catatan_Sidang_Smart_Farming_Kelompok8.pdf" download="Lembar_Catatan_Sidang_Smart_Farming_Kelompok8.pdf"
+                           class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30">
+                            <span>📥</span> Unduh Lembar Catatan Sidang (.PDF)
+                        </a>
                     </div>
                 </div>
 
@@ -1849,103 +1915,113 @@
             }
         }
 
+        // FUNGSI HELPER: TRIGGER DOWNLOAD FILE DATA URL / BLOB URL
+        function triggerDownloadFile(url, filename) {
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { if (document.body.contains(a)) document.body.removeChild(a); }, 1000);
+        }
+
+        // FUNGSI HELPER: BUAT GAMBAR PLACEHOLDER OFFLINE HITAM
+        function buatCanvasOfflineHitam(now) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 480;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#05070f';
+            ctx.fillRect(0, 0, 640, 480);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(10, 10, 620, 460);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 44px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('📷', 320, 160);
+
+            ctx.fillStyle = '#f87171';
+            ctx.font = 'bold 20px "Segoe UI", sans-serif';
+            ctx.fillText('ESP32-CAM OFFLINE - BELUM TERHUBUNG', 320, 220);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '14px "Segoe UI", sans-serif';
+            ctx.fillText('Sistem Monitoring Smart Farming Selada Keriting (Kelompok 8)', 320, 255);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = '13px monospace';
+            ctx.fillText(now.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' }) + ' WIB', 320, 290);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'italic 12px sans-serif';
+            ctx.fillText('* Hubungkan ESP32-CAM untuk mengunduh snapshot tanaman asli *', 320, 335);
+
+            return canvas.toDataURL('image/jpeg', 0.95);
+        }
+
         // FUNGSI SHORTCUT: DOWNLOAD SNAPSHOT LANGSUNG DARI LIVE STREAM ESP32-CAM
         let lastCapturedSnapshotUrl = "";
-        function simpanSnapshotKamera() {
+        async function simpanSnapshotKamera() {
             try {
                 const streamImg = document.getElementById('kameraStream');
-                const isConnected = currentCamIp && streamImg && streamImg.src && !streamImg.classList.contains('hidden') && (streamImg.naturalWidth > 0);
-
-                const canvas = document.createElement('canvas');
+                const isConnected = !!(currentCamIp && streamImg && streamImg.src && !streamImg.classList.contains('hidden') && (streamImg.naturalWidth > 0));
                 const now = new Date();
                 const ts = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
 
                 if (!isConnected) {
-                    // ESP32-CAM tidak tersambung -> unduh gambar full hitam pekat dengan teks status informatif
-                    canvas.width = 640;
-                    canvas.height = 480;
-                    const ctx = canvas.getContext('2d');
-
-                    // Latar belakang hitam pekat
-                    ctx.fillStyle = '#05070f';
-                    ctx.fillRect(0, 0, 640, 480);
-
-                    // Bingkai elegan
-                    ctx.strokeStyle = '#1e293b';
-                    ctx.lineWidth = 4;
-                    ctx.strokeRect(10, 10, 620, 460);
-
-                    // Ikon Kamera
-                    ctx.fillStyle = '#64748b';
-                    ctx.font = 'bold 44px sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('📷', 320, 160);
-
-                    // Judul Status
-                    ctx.fillStyle = '#f87171';
-                    ctx.font = 'bold 20px "Segoe UI", sans-serif';
-                    ctx.fillText('ESP32-CAM OFFLINE - BELUM TERHUBUNG', 320, 220);
-
-                    // Subjudul Project
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.font = '14px "Segoe UI", sans-serif';
-                    ctx.fillText('Sistem Monitoring Smart Farming Selada Keriting (Kelompok 8)', 320, 255);
-
-                    // Tanggal & Waktu WIB
-                    ctx.fillStyle = '#38bdf8';
-                    ctx.font = '13px monospace';
-                    ctx.fillText(now.toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'medium' }) + ' WIB', 320, 290);
-
-                    // Petunjuk
-                    ctx.fillStyle = '#64748b';
-                    ctx.font = 'italic 12px sans-serif';
-                    ctx.fillText('* Hubungkan ESP32-CAM untuk mengunduh snapshot tanaman asli *', 320, 335);
-
-                    // Unduh secara sinkron tanpa terblokir popup blocker browser
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-                    const a = document.createElement('a');
-                    a.style.display = 'none';
-                    a.href = dataUrl;
-                    a.download = `Selada_Snapshot_Offline_Hitam_${ts}.jpg`;
-                    document.body.appendChild(a);
-                    a.click();
-                    setTimeout(() => { if (document.body.contains(a)) document.body.removeChild(a); }, 800);
-
+                    const dataUrl = buatCanvasOfflineHitam(now);
+                    triggerDownloadFile(dataUrl, `Selada_Snapshot_Offline_Hitam_${ts}.jpg`);
                     alert(`📸 ESP32-CAM Belum Terhubung!\n\nFile foto placeholder hitam dengan status kamera offline telah berhasil diunduh ke folder Download laptop Anda.`);
                     return;
                 }
 
-                // Jika ESP32-CAM sudah terhubung -> unduh frame aktif yang tampil di layar
+                // 1. Coba gambar langsung dari streamImg ke Canvas (berhasil jika CORS diizinkan)
                 try {
+                    const canvas = document.createElement('canvas');
                     canvas.width = streamImg.naturalWidth || 640;
                     canvas.height = streamImg.naturalHeight || 480;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(streamImg, 0, 0, canvas.width, canvas.height);
 
-                    // Watermark tanggal & jam di pojok kiri bawah
                     ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-                    ctx.fillRect(10, canvas.height - 35, 340, 26);
+                    ctx.fillRect(10, canvas.height - 35, 360, 26);
                     ctx.fillStyle = '#ffffff';
                     ctx.font = 'bold 12px monospace';
                     ctx.textAlign = 'left';
                     ctx.fillText('SELADA KELOMPOK 8 | ' + now.toLocaleString('id-ID'), 20, canvas.height - 18);
 
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-                    const a = document.createElement('a');
-                    a.style.display = 'none';
-                    a.href = dataUrl;
-                    a.download = `Selada_ESP32CAM_${ts}.jpg`;
-                    document.body.appendChild(a);
-                    a.click();
-                    setTimeout(() => { if (document.body.contains(a)) document.body.removeChild(a); }, 800);
-
+                    triggerDownloadFile(dataUrl, `Selada_ESP32CAM_${ts}.jpg`);
                     lastCapturedSnapshotUrl = dataUrl;
                     alert(`✅ Snapshot live stream ESP32-CAM berhasil diunduh ke folder Download!\n\nNama file: Selada_ESP32CAM_${ts}.jpg`);
-                } catch(e) {
-                    console.warn("Canvas tainted by CORS, direct capture download fallback:", e);
-                    unduhDirectCapture();
+                    return;
+                } catch (corsErr) {
+                    console.warn("Canvas stream tainted by CORS, mencoba fetch /capture...", corsErr);
                 }
+
+                // 2. Coba fetch endpoint /capture ESP32-CAM sebagai Blob (paling andal untuk download file asli)
+                try {
+                    const captureUrl = `http://${currentCamIp}/capture?t=${Date.now()}`;
+                    const resp = await fetch(captureUrl, { mode: 'cors', cache: 'no-store' });
+                    if (resp.ok) {
+                        const blob = await resp.blob();
+                        const blobUrl = URL.createObjectURL(blob);
+                        triggerDownloadFile(blobUrl, `Selada_ESP32CAM_${ts}.jpg`);
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                        alert(`✅ Snapshot ESP32-CAM berhasil diunduh ke folder Download!\n\nNama file: Selada_ESP32CAM_${ts}.jpg`);
+                        return;
+                    }
+                } catch (fetchErr) {
+                    console.warn("Fetch /capture gagal (CORS / Mixed Content):", fetchErr);
+                }
+
+                // 3. Fallback terakhir jika browser memblokir CORS HTTP lokal dari HTTPS: buka /capture langsung agar user bisa Save Image As atau terunduh otomatis
+                unduhDirectCapture();
             } catch(err) {
                 console.error("Error snapshot:", err);
                 alert("Gagal mengunduh snapshot: " + err.message);
@@ -1958,23 +2034,190 @@
                 return;
             }
             const captureUrl = `http://${currentCamIp}/capture?t=` + new Date().getTime();
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = captureUrl;
-            a.target = '_blank';
-            a.download = `Selada_ESP32CAM_${Date.now()}.jpg`;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => { if (document.body.contains(a)) document.body.removeChild(a); }, 800);
-            alert("📸 Snapshot diunduh dari ESP32-CAM! Silakan cek folder Download laptop Anda untuk diunggah ke menu Model CNN.");
+            const win = window.open(captureUrl, '_blank');
+            if (!win) {
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = captureUrl;
+                a.target = '_blank';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { if (document.body.contains(a)) document.body.removeChild(a); }, 800);
+            }
+            alert("📸 Membuka foto langsung dari ESP32-CAM (/capture)!\n\nJika tidak otomatis terunduh (karena kebijakan keamanan HTTPS→HTTP browser), klik kanan foto yang terbuka lalu pilih 'Save Image As'.");
+        }
+
+        // FITUR BARU (REQ 6): TOMBOL "SIMPAN KAMERA" -> TAMPILKAN HASIL FOTO + KETERANGAN DATA, JAM, & TANGGAL DI BAWAH KAMERA
+        let daftarSimpanKamera = [];
+        try {
+            daftarSimpanKamera = JSON.parse(localStorage.getItem('selada_saved_cam_photos') || '[]');
+        } catch (e) {
+            daftarSimpanKamera = [];
+        }
+
+        async function simpanKameraKeTampilan() {
+            const streamImg = document.getElementById('kameraStream');
+            const isConnected = !!(currentCamIp && streamImg && streamImg.src && !streamImg.classList.contains('hidden') && (streamImg.naturalWidth > 0));
+            const now = new Date();
+            const tanggalStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+            const jamStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+
+            let imgSrcToSave = "";
+            let statusCam = "Offline (Placeholder)";
+
+            if (!isConnected) {
+                imgSrcToSave = buatCanvasOfflineHitam(now);
+                statusCam = "Kamera Belum Terhubung";
+            } else {
+                statusCam = `Online (${currentCamIp})`;
+                // Coba ambil base64 via canvas dulu agar tersimpan permanen
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = streamImg.naturalWidth || 640;
+                    canvas.height = streamImg.naturalHeight || 480;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(streamImg, 0, 0, canvas.width, canvas.height);
+                    imgSrcToSave = canvas.toDataURL('image/jpeg', 0.9);
+                } catch (e) {
+                    // Jika CORS tainted, gunakan URL /capture langsung agar <img> tetap menampilkan foto asli kamera
+                    imgSrcToSave = `http://${currentCamIp}/capture?t=${Date.now()}`;
+                }
+            }
+
+            const soil = (typeof dataTerakhir !== 'undefined' && dataTerakhir.kelembapan_tanah) ? dataTerakhir.kelembapan_tanah : 0;
+            const temp = (typeof dataTerakhir !== 'undefined' && dataTerakhir.suhu) ? dataTerakhir.suhu : 0;
+            const hum = (typeof dataTerakhir !== 'undefined' && dataTerakhir.kelembapan_udara) ? dataTerakhir.kelembapan_udara : 0;
+            const sTanah = (typeof dataTerakhir !== 'undefined' && dataTerakhir.statusTanah) ? dataTerakhir.statusTanah : "Standby";
+            const sPompa = (typeof dataTerakhir !== 'undefined' && dataTerakhir.statusPompa) ? dataTerakhir.statusPompa : "OFF";
+
+            const entry = {
+                id: Date.now(),
+                imgSrc: imgSrcToSave,
+                tanggal: tanggalStr,
+                jam: jamStr,
+                statusCam: statusCam,
+                suhu: temp,
+                hum: hum,
+                soil: soil,
+                statusTanah: sTanah,
+                statusPompa: sPompa
+            };
+
+            daftarSimpanKamera.unshift(entry);
+            if (daftarSimpanKamera.length > 9) daftarSimpanKamera = daftarSimpanKamera.slice(0, 9);
+
+            try {
+                localStorage.setItem('selada_saved_cam_photos', JSON.stringify(daftarSimpanKamera));
+            } catch (err) {
+                // Jika kuota localStorage penuh karena gambar base64 besar, simpan 3 terakhir saja
+                daftarSimpanKamera = daftarSimpanKamera.slice(0, 3);
+                try { localStorage.setItem('selada_saved_cam_photos', JSON.stringify(daftarSimpanKamera)); } catch (e2) {}
+            }
+
+            renderHasilSimpanKamera();
+        }
+
+        function renderHasilSimpanKamera() {
+            const panel = document.getElementById('panelHasilSimpanKamera');
+            const grid = document.getElementById('gridHasilSimpanKamera');
+            if (!panel || !grid) return;
+
+            if (daftarSimpanKamera.length === 0) {
+                panel.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            panel.classList.remove('hidden');
+            grid.innerHTML = daftarSimpanKamera.map((item, idx) => `
+                <div class="bg-slate-950/90 rounded-2xl overflow-hidden border border-slate-800 shadow-lg flex flex-col">
+                    <div class="aspect-video bg-black relative overflow-hidden">
+                        <img src="${item.imgSrc}" alt="Foto Kamera ${idx + 1}" class="w-full h-full object-cover">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900/85 text-blue-300 border border-blue-500/30">
+                            #${daftarSimpanKamera.length - idx} • ${item.statusCam}
+                        </span>
+                    </div>
+                    <div class="p-3.5 space-y-2 text-[11px]">
+                        <div class="border-b border-slate-800 pb-2">
+                            <div class="text-emerald-400 font-bold flex items-center gap-1.5">
+                                <span>📅</span> ${item.tanggal}
+                            </div>
+                            <div class="text-cyan-300 font-mono font-semibold flex items-center gap-1.5 mt-0.5">
+                                <span>🕒</span> Jam Pengambilan: ${item.jam}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[10px] text-gray-300">
+                            <div class="bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">🌡️ Suhu: <b class="text-blue-300">${item.suhu} °C</b></div>
+                            <div class="bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">💨 Udara: <b class="text-cyan-300">${item.hum} %</b></div>
+                            <div class="bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">💧 Tanah: <b class="text-emerald-300">${item.soil} %</b></div>
+                            <div class="bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800">🚿 Pompa: <b class="text-amber-300">${item.statusPompa}</b></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function hapusSemuaSimpanKamera() {
+            if (!confirm("Bersihkan semua foto hasil Simpan Kamera dari tampilan?")) return;
+            daftarSimpanKamera = [];
+            localStorage.removeItem('selada_saved_cam_photos');
+            renderHasilSimpanKamera();
         }
 
         window.toggleFullscreenKamera = toggleFullscreenKamera;
         window.simpanSnapshotKamera = simpanSnapshotKamera;
         window.unduhDirectCapture = unduhDirectCapture;
+        window.simpanKameraKeTampilan = simpanKameraKeTampilan;
+        window.hapusSemuaSimpanKamera = hapusSemuaSimpanKamera;
 
         // ================= 6. TABEL RIWAYAT PERMANEN (CLOUD DATABASE FIREBASE) =================
         let riwayatTabel = [];
+
+        let tanggalAwalData = null;
+
+        function parseTanggalDariRiwayat(row) {
+            if (row && typeof row.timestamp === 'number' && row.timestamp > 0) {
+                return new Date(row.timestamp);
+            }
+            if (row && typeof row.waktu === 'string') {
+                // Format id-ID umum: "17/11/2026, 10.52.37" atau "2/12/2026 08:40:04"
+                const m = row.waktu.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+                if (m) {
+                    const day = parseInt(m[1], 10);
+                    const month = parseInt(m[2], 10) - 1;
+                    const year = parseInt(m[3], 10);
+                    const d = new Date(year, month, day);
+                    if (!isNaN(d.getTime())) return d;
+                }
+                const parsed = new Date(row.waktu);
+                if (!isNaN(parsed.getTime())) return parsed;
+            }
+            return null;
+        }
+
+        function hitungUmurTanamanDariDataAwal() {
+            if (!riwayatTabel || riwayatTabel.length === 0) {
+                tanggalAwalData = null;
+                return 1;
+            }
+            let earliestDate = null;
+            riwayatTabel.forEach(row => {
+                const d = parseTanggalDariRiwayat(row);
+                if (d && (!earliestDate || d.getTime() < earliestDate.getTime())) {
+                    earliestDate = d;
+                }
+            });
+            if (!earliestDate) {
+                tanggalAwalData = null;
+                return 1;
+            }
+            tanggalAwalData = earliestDate;
+            const startMid = new Date(earliestDate.getFullYear(), earliestDate.getMonth(), earliestDate.getDate());
+            const now = new Date();
+            const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.floor((todayMid.getTime() - startMid.getTime()) / (1000 * 60 * 60 * 24));
+            return Math.min(42, Math.max(1, diffDays + 1));
+        }
 
         dbTabel.on('value', (snapshot) => {
             riwayatTabel = [];
@@ -1989,6 +2232,25 @@
                 riwayatTabel.reverse();
             }
             renderTabel();
+
+            // Hitung umur tanaman otomatis berdasarkan tanggal data paling awal di Cloud Firebase
+            const autoDap = hitungUmurTanamanDariDataAwal();
+            currentDap = autoDap;
+            const inputEl = document.getElementById('inputUmurTanaman');
+            if (inputEl) inputEl.value = currentDap;
+
+            const logCountEl = document.getElementById('lstmLogCountText');
+            if (logCountEl) logCountEl.innerText = `${riwayatTabel.length} Log Data Sensor`;
+
+            if (riwayatTabel.length > 0 && tanggalAwalData) {
+                const tglStr = tanggalAwalData.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                if (document.getElementById('lstmPlantAge')) document.getElementById('lstmPlantAge').innerText = `Hari ke-${currentDap}`;
+                if (document.getElementById('lstmDapText')) document.getElementById('lstmDapText').innerText = `(Awal: ${tglStr})`;
+                const pct = ((currentDap / 42) * 100).toFixed(1);
+                if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${currentDap} / 42 Hari`;
+                if (document.getElementById('lstmSiklusPct')) document.getElementById('lstmSiklusPct').innerText = `${pct}%`;
+                if (document.getElementById('lstmSiklusBar')) document.getElementById('lstmSiklusBar').style.width = `${pct}%`;
+            }
         });
 
         function renderTabel() {
@@ -2263,6 +2525,12 @@
                     let darkSpotCount = 0;
                     let holeCount = 0;
                     let totalPlantPixels = 0;
+                    let lettuceHueMatchCount = 0;
+                    let darkGreenOtherPlantCount = 0;
+                    let nonPlantBrightColorCount = 0;
+                    let textureDiffSum = 0;
+                    let textureSamples = 0;
+                    let prevG = -1;
 
                     for (let i = 0; i < data.length; i += 4) {
                         const r = data[i];
@@ -2272,10 +2540,30 @@
                         const x = (i / 4) % segCanvas.width;
                         const y = Math.floor((i / 4) / segCanvas.width);
 
+                        // Hitung HSV untuk membedakan selada keriting vs tanaman lain & objek non-tanaman
+                        const rNorm = r / 255, gNorm = g / 255, bNorm = b / 255;
+                        const cMax = Math.max(rNorm, gNorm, bNorm);
+                        const cMin = Math.min(rNorm, gNorm, bNorm);
+                        const delta = cMax - cMin;
+                        let hue = 0;
+                        if (delta > 0) {
+                            if (cMax === rNorm) hue = 60 * (((gNorm - bNorm) / delta) % 6);
+                            else if (cMax === gNorm) hue = 60 * (((bNorm - rNorm) / delta) + 2);
+                            else hue = 60 * (((rNorm - gNorm) / delta) + 4);
+                        }
+                        if (hue < 0) hue += 360;
+                        const sat = cMax === 0 ? 0 : delta / cMax;
+                        const val = cMax;
+
+                        // Warna non-tanaman mencolok (merah/pink/oranye/biru/ungu seperti bunga, daging, baju)
+                        if (sat > 0.35 && val > 0.25 && (hue < 42 || hue > 175)) {
+                            nonPlantBrightColorCount++;
+                        }
+
                         // Rumus Jurnal: Excess Green Index ExG = 2*G - R - B
                         const exg = (2 * g) - r - b;
 
-                        // Deteksi piksel kanopi daun selada
+                        // Deteksi piksel kanopi daun
                         if (exg > 15 && g > r && g > b) {
                             totalPlantPixels++;
                             if (x < minX) minX = x;
@@ -2283,83 +2571,87 @@
                             if (y < minY) minY = y;
                             if (y > maxY) maxY = y;
 
+                            // Karakteristik spektrum HSV khas daun Selada Keriting (lime-green segar H: 54-136 deg, S >= 0.18, V >= 0.20)
+                            if (hue >= 54 && hue <= 136 && sat >= 0.18 && val >= 0.20) {
+                                lettuceHueMatchCount++;
+                            } else if (hue > 136 && hue <= 170 || val < 0.20) {
+                                // Daun gelap/kebiruan khas tanaman hias lain (monstera/kaktus/beringin)
+                                darkGreenOtherPlantCount++;
+                            }
+
+                            if (prevG >= 0) {
+                                textureDiffSum += Math.abs(g - prevG);
+                                textureSamples++;
+                            }
+                            prevG = g;
+
                             // Klasifikasi warna segmentasi jurnal:
-                            // a. Kuning Menguning (Klorosis / Defisiensi N/Fe): R dan G tinggi, B rendah
                             if (r > 130 && g > 130 && b < 105 && Math.abs(g - r) < 45) {
                                 yellowCount++;
-                                data[i] = 234;   // #eab308 Kuning
-                                data[i+1] = 179;
-                                data[i+2] = 8;
-                            }
-                            // b. Cokelat Nekrosis (Jaringan mati/busuk)
-                            else if (r > 105 && g < 110 && b < 70) {
+                                data[i] = 234; data[i+1] = 179; data[i+2] = 8;
+                            } else if (r > 105 && g < 110 && b < 70) {
                                 necrosisCount++;
-                                data[i] = 180;   // #b45309 Cokelat
-                                data[i+1] = 83;
-                                data[i+2] = 9;
-                            }
-                            // c. Merah Bercak Gelap (Infeksi jamur/bakteri)
-                            else if (r < 75 && g < 75 && b < 75) {
+                                data[i] = 180; data[i+1] = 83; data[i+2] = 9;
+                            } else if (r < 75 && g < 75 && b < 75) {
                                 darkSpotCount++;
-                                data[i] = 239;   // #ef4444 Merah
-                                data[i+1] = 68;
-                                data[i+2] = 68;
-                            }
-                            // d. Hijau Sehat (Klorofil optimal)
-                            else {
+                                data[i] = 239; data[i+1] = 68; data[i+2] = 68;
+                            } else {
                                 greenCount++;
-                                data[i] = 16;    // #10b981 Hijau Sehat
-                                data[i+1] = 185;
-                                data[i+2] = 129;
+                                data[i] = 16; data[i+1] = 185; data[i+2] = 129;
                             }
                         } else {
-                            // Latar belakang atau lubang daun (gigitan hama)
+                            prevG = -1;
                             if (minX < x && x < maxX && minY < y && y < maxY && r < 45 && g < 45 && b < 45) {
                                 holeCount++;
-                                data[i] = 56;    // #38bdf8 Biru Muda Lubang
-                                data[i+1] = 189;
-                                data[i+2] = 248;
+                                data[i] = 56; data[i+1] = 189; data[i+2] = 248;
                             } else {
-                                // Latar belakang gelap slate
-                                data[i] = 15;
-                                data[i+1] = 23;
-                                data[i+2] = 42;
+                                data[i] = 15; data[i+1] = 23; data[i+2] = 42;
                             }
                         }
                     }
 
-                    // VALIDASI BOTANIK KANOPI DAUN: Tolak citra jika bukan tanaman selada keriting!
+                    // VALIDASI KETAT KHUSUS TANAMAN SELADA KERITING (Tolak tanaman lain & objek bukan tanaman)
                     const totalPixels = segCanvas.width * segCanvas.height;
                     const plantCoverage = totalPlantPixels / totalPixels;
                     const greenRatio = greenCount / Math.max(1, totalPlantPixels);
+                    const lettuceHueRatio = lettuceHueMatchCount / Math.max(1, totalPlantPixels);
+                    const otherPlantRatio = darkGreenOtherPlantCount / Math.max(1, totalPlantPixels);
+                    const nonPlantColorRatio = nonPlantBrightColorCount / totalPixels;
                     const boxArea = Math.max(1, (maxX - minX) * (maxY - minY));
                     const density = totalPlantPixels / boxArea;
+                    const avgTexture = textureDiffSum / Math.max(1, textureSamples);
 
-                    const isNotPlant = (
-                        plantCoverage < 0.08 || 
-                        totalPlantPixels < 1500 || 
-                        density < 0.10 || 
-                        (greenRatio < 0.60 && plantCoverage < 0.18)
-                    );
+                    let rejectReason = "";
+                    if (plantCoverage < 0.07 || totalPlantPixels < 1400 || density < 0.14) {
+                        rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (kanopi daun hijau tidak ditemukan / terlalu kecil).";
+                    } else if (lettuceHueRatio < 0.62 || otherPlantRatio > 0.35) {
+                        rejectReason = "Spektrum warna daun tidak sesuai karakteristik Selada Keriting (terdeteksi tanaman jenis lain / bukan selada).";
+                    } else if (nonPlantColorRatio > 0.32 && plantCoverage < 0.25) {
+                        rejectReason = "Terdeteksi objek non-selada dominan (bunga/makanan/benda) pada citra.";
+                    } else if (avgTexture < 2.2 && plantCoverage > 0.70) {
+                        rejectReason = "Citra terdeteksi bidang hijau polos/sintetis (bukan tekstur daun selada keriting asli).";
+                    } else if (greenRatio < 0.52) {
+                        rejectReason = "Kadar klorofil daun hijau segar terlalu rendah untuk tanaman selada keriting.";
+                    }
 
-                    if (isNotPlant) {
-                        // Tampilkan banner peringatan merah
-                        if (alertEl) alertEl.classList.remove('hidden');
-
-                        // Bersihkan pratinjau dan reset status CNN agar objek non-tanaman tidak dimuat
+                    if (rejectReason) {
+                        if (alertEl) {
+                            alertEl.classList.remove('hidden');
+                            const tEl = document.getElementById('alertBukanSeladaTitle');
+                            const dEl = document.getElementById('alertBukanSeladaDesc');
+                            if (tEl) tEl.innerText = "DETEKSI DITOLAK: Hanya menerima foto tanaman selada keriting!";
+                            if (dEl) dEl.innerText = rejectReason;
+                        }
                         resetAnalisisCnn(true);
+                        alert(`🚫 Upload Ditolak!
 
-                        alert(`⚠️ Deteksi Ditolak!
+${rejectReason}
 
-Citra yang diunggah terdeteksi BUKAN tanaman selada keriting (karakteristik kanopi hijau tidak dominan).
-
-Model CNN menolak memproses foto non-tanaman untuk menjaga akurasi evaluasi panen.
-
-Silakan unggah foto tanaman selada keriting yang valid.`);
+Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan gambar bukan tanaman tidak dapat diunggah.`);
                         return;
                     }
 
-                    // JIKA LOLOS VALIDASI BOTANIK TANAMAN:
+                    // JIKA LOLOS VALIDASI SELADA KERITING:
                     if (alertEl) alertEl.classList.add('hidden');
 
                     uploadedImageBase64 = imgDataUrl;
@@ -2373,39 +2665,37 @@ Silakan unggah foto tanaman selada keriting yang valid.`);
                     if (phSeg) phSeg.classList.add('hidden');
                     if (segCanvas) segCanvas.classList.remove('hidden');
 
-                    // 4. Hitung Lebar Daun Terukur Berdasarkan Rasio Piksel Metrik (PPCM: Pixels Per CM = 40 px/cm)
+                    // 4. Hitung Lebar Daun Terukur (L) & Indeks Kematangan (K) dengan Rumus Resmi
                     const boundingWidthPx = Math.max(1, maxX - minX);
                     const ppcm = 40.0;
-                    let lebar_cm = parseFloat((boundingWidthPx / ppcm).toFixed(2));
+                    const lebar_cm = parseFloat((boundingWidthPx / ppcm).toFixed(2));
+                    const greenScoreNorm = greenCount / Math.max(1, totalPlantPixels);
 
-                    // 5. KLASIFIKASI FASE KEMATANGAN BERDASARKAN JURNAL ILMIAH AGRONOMI (A1):
-                    // Standar Jurnal Selada Keriting Grand Rapids Media Tanah:
-                    // - Bibit / Masa Pertumbuhan: 5 - 12 cm (Umur 10-20 HST, bibit 3-5 cm masuk kategori ini!)
-                    // - Mendekati Panen: 15 - 19 cm (Umur 25-35 HST, daun mulai roset rapat)
-                    // - Siap Panen: >= 20 cm s/d 30+ cm (Umur 38-45 HST, daun konstan & rebah)
-                    let fase, probTumbuh, probDekat, probSiap, skorPanen;
+                    // Rumus Indeks Kematangan: K = min(100, (0.70 * (L / 20.0) + 0.30 * greenScoreNorm) * 100)
+                    const skorPanen = parseFloat(Math.min(100, Math.max(5, ((0.70 * Math.min(1.15, lebar_cm / 20.0)) + (0.30 * greenScoreNorm)) * 100)).toFixed(1));
 
+                    if (document.getElementById('cnnSkorKematanganFormulaBadge')) {
+                        document.getElementById('cnnSkorKematanganFormulaBadge').innerText = `Skor K = ${skorPanen}%`;
+                    }
+
+                    // Hitung probabilitas 3 kelas berbasis jarak Gaussian terhadap titik tengah fase (Belum Siap: 7cm, Sedang/Hampir: 16cm, Siap: 24cm)
+                    const wTumbuh = Math.exp(-Math.pow((lebar_cm - 7.0) / 4.2, 2));
+                    const wDekat  = Math.exp(-Math.pow((lebar_cm - 16.0) / 3.8, 2));
+                    const wSiap   = lebar_cm >= 24.0 ? 1.0 : Math.exp(-Math.pow((lebar_cm - 24.0) / 4.2, 2));
+                    const wTotal  = wTumbuh + wDekat + wSiap;
+
+                    let probTumbuh = parseFloat(((wTumbuh / wTotal) * 100).toFixed(1));
+                    let probDekat  = parseFloat(((wDekat / wTotal) * 100).toFixed(1));
+                    let probSiap   = parseFloat((100 - probTumbuh - probDekat).toFixed(1));
+                    if (probSiap < 0) probSiap = 0;
+
+                    let fase;
                     if (lebar_cm < 12.0) {
-                        // FASE 1: BIBIT MUDA / MASA PERTUMBUHAN (Mengatasi keluhan bibit 3-5 cm tidak boleh siap panen!)
-                        fase = "Masa Pertumbuhan";
-                        probTumbuh = 99.2;
-                        probDekat = 0.8;
-                        probSiap = 0.0;
-                        skorPanen = Math.round(Math.min(30, Math.max(8, (lebar_cm / 12.0) * 30)));
+                        fase = "Belum Siap Panen";
                     } else if (lebar_cm < 20.0) {
-                        // FASE 2: MENDEKATI PANEN (12 - 20 cm)
-                        fase = "Mendekati Panen";
-                        probDekat = 88.5;
-                        probSiap = 9.5;
-                        probTumbuh = 2.0;
-                        skorPanen = Math.round(Math.min(78, Math.max(45, 45 + ((lebar_cm - 12.0) / 8.0) * 33)));
+                        fase = "Sedang / Hampir Siap Panen";
                     } else {
-                        // FASE 3: SIAP PANEN (>= 20 cm, seperti 37.68 cm pada referensi gambar)
                         fase = "Siap Panen";
-                        probSiap = 99.9;
-                        probDekat = 0.1;
-                        probTumbuh = 0.0;
-                        skorPanen = 99.9;
                     }
 
                     // 6. Hitung Persentase Penyakit & Hama
@@ -2481,18 +2771,39 @@ Silakan unggah foto tanaman selada keriting yang valid.`);
                         cnnChart.update();
                     }
 
-                    // 11. Perbarui juga foto di 4 kartu LSTM jika LSTM sedang dibuka
-                    for (let h = 1; h <= 4; h++) {
-                        const lImg = document.getElementById(`lstmImgH${h}`);
-                        const lPh = document.getElementById(`lstmImgPlaceholderH${h}`);
-                        if (lImg && lPh) {
-                            lImg.src = uploadedImageBase64;
-                            lImg.classList.remove('hidden');
-                            lPh.classList.add('hidden');
+                    sessionCnnTriggered = true;
+
+                    // 11. OTOMATIS MASUK KE PREDIKSI LSTM & JALANKAN PREDIKSI (Maksimal 25 Foto per Hari)
+                    const todayKey = new Date().toISOString().slice(0, 10);
+                    let dailyTracker = { date: todayKey, count: 0 };
+                    try {
+                        const saved = JSON.parse(localStorage.getItem('selada_lstm_daily_photos') || '{}');
+                        if (saved.date === todayKey) dailyTracker = saved;
+                    } catch (err) {}
+
+                    if (dailyTracker.count >= 25) {
+                        updateDailyPhotoBadges(dailyTracker.count);
+                        alert(`ℹ️ Foto selada berhasil dianalisis di CNN!\n\nCatatan: Batas maksimal 25 foto masuk ke prediksi otomatis LSTM untuk hari ini (${todayKey}) sudah tercapai (25/25).`);
+                    } else {
+                        dailyTracker.count += 1;
+                        localStorage.setItem('selada_lstm_daily_photos', JSON.stringify(dailyTracker));
+                        updateDailyPhotoBadges(dailyTracker.count);
+
+                        // Masukkan foto ke 4 kartu prediksi LSTM & langsung jalankan prediksi LSTM
+                        for (let h = 1; h <= 4; h++) {
+                            const lImg = document.getElementById(`lstmImgH${h}`);
+                            const lPh = document.getElementById(`lstmImgPlaceholderH${h}`);
+                            if (lImg && lPh) {
+                                lImg.src = uploadedImageBase64;
+                                lImg.classList.remove('hidden');
+                                lPh.classList.add('hidden');
+                            }
+                        }
+
+                        if (typeof jalankanPrediksiLSTMRealtime === 'function') {
+                            jalankanPrediksiLSTMRealtime(dataTerakhir, lastCnnAnalysis);
                         }
                     }
-
-                    sessionCnnTriggered = true;
                 };
                 img.src = event.target.result;
             };
@@ -2562,6 +2873,172 @@ Silakan unggah foto tanaman selada keriting yang valid.`);
                 bercak_pct: 0
             };
         }
+
+
+        function updateDailyPhotoBadges(count) {
+            const cEl = document.getElementById('cnnDailyPhotoCount');
+            if (cEl) cEl.innerText = count;
+            const lEl = document.getElementById('lstmDailyPhotoStatus');
+            if (lEl) lEl.innerText = `Foto CNN Hari Ini: ${count} / 25`;
+        }
+
+        function jalankanPrediksiLSTMRealtime(sensorData, cnnData) {
+            sessionLstmTriggered = true;
+            const sData = sensorData || dataTerakhir || { suhu: 26.5, kelembapan_udara: 72, kelembapan_tanah: 70 };
+
+            // Hitung umur tanaman otomatis dari data awal Firebase jika tersedia
+            if (typeof riwayatTabel !== 'undefined' && riwayatTabel.length > 0) {
+                currentDap = hitungUmurTanamanDariDataAwal();
+            }
+            const dap = Math.min(42, Math.max(1, parseInt(currentDap, 10) || 1));
+            currentDap = dap;
+
+            const inputEl = document.getElementById('inputUmurTanaman');
+            if (inputEl) inputEl.value = dap;
+
+            const baseSoil = parseFloat(sData.kelembapan_tanah) || 70.0;
+            const baseTemp = parseFloat(sData.suhu) || 26.5;
+            const baseLebar = (cnnData && cnnData.lebar_cm > 0) ? cnnData.lebar_cm : parseFloat((3.5 + dap * 0.44).toFixed(2));
+            const baseMaturity = (cnnData && cnnData.skor > 0)
+                ? parseFloat(((0.55 * (dap / 42) * 100) + (0.45 * cnnData.skor)).toFixed(1))
+                : parseFloat(Math.min(99.9, Math.max(5.0, (dap / 42) * 100)).toFixed(1));
+
+            // Update Header & Summary Cards LSTM
+            const lstmBadge = document.getElementById('lstmBadgeStatus');
+            if (lstmBadge) {
+                lstmBadge.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-1.5";
+                lstmBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> LSTM Aktif (Prediksi Real-time)';
+            }
+
+            const tglStr = (typeof tanggalAwalData !== 'undefined' && tanggalAwalData)
+                ? tanggalAwalData.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+                : 'Hari Ini';
+            if (document.getElementById('lstmPlantAge')) document.getElementById('lstmPlantAge').innerText = `Hari ke-${dap}`;
+            if (document.getElementById('lstmDapText')) document.getElementById('lstmDapText').innerText = `(Awal: ${tglStr})`;
+
+            const siklusPct = Math.min(100, (dap / 42) * 100).toFixed(1);
+            if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${dap} / 42 Hari`;
+            if (document.getElementById('lstmSiklusPct')) document.getElementById('lstmSiklusPct').innerText = `${siklusPct}%`;
+            if (document.getElementById('lstmSiklusBar')) document.getElementById('lstmSiklusBar').style.width = `${siklusPct}%`;
+
+            if (document.getElementById('lstmSummarySoil')) document.getElementById('lstmSummarySoil').innerText = `${baseSoil} %`;
+            if (document.getElementById('lstmSummaryTemp')) document.getElementById('lstmSummaryTemp').innerText = `${baseTemp} °C`;
+
+            const soilBadge = document.getElementById('lstmSoilBadge');
+            if (soilBadge) {
+                soilBadge.innerText = baseSoil < 65 ? "Kering" : (baseSoil <= 78 ? "Ideal" : "Basah");
+                soilBadge.className = baseSoil < 65 ? "text-[11px] font-bold px-2 py-0.5 rounded bg-orange-900/50 text-orange-300" : "text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-900/50 text-emerald-300";
+            }
+            const tempBadge = document.getElementById('lstmTempBadge');
+            if (tempBadge) {
+                tempBadge.innerText = baseTemp > 29 ? "Panas" : (baseTemp < 22 ? "Dingin" : "Optimal");
+                tempBadge.className = baseTemp > 29 ? "text-[11px] font-bold px-2 py-0.5 rounded bg-rose-900/50 text-rose-300" : "text-[11px] font-bold px-2 py-0.5 rounded bg-blue-900/50 text-blue-300";
+            }
+
+            // Update Gauge
+            if (document.getElementById('gaugeValText')) {
+                document.getElementById('gaugeValText').innerText = `${Math.round(baseMaturity)}%`;
+                document.getElementById('gaugeValText').className = "text-3xl font-black text-emerald-400";
+            }
+            if (document.getElementById('gaugeCycleText')) document.getElementById('gaugeCycleText').innerText = `Siklus berjalan: Hari ke-${dap} dari 42`;
+            if (document.getElementById('gaugeCyclePct')) document.getElementById('gaugeCyclePct').innerText = `${siklusPct}%`;
+            if (document.getElementById('gaugeCycleBar')) document.getElementById('gaugeCycleBar').style.width = `${siklusPct}%`;
+            if (document.getElementById('gaugeMaturitySummaryText')) {
+                document.getElementById('gaugeMaturitySummaryText').innerText = baseMaturity >= 85 ? "Est. Kematangan: Siap Panen" : (baseMaturity >= 55 ? "Est. Kematangan: Hampir Siap Panen" : "Est. Kematangan: Belum Siap Panen");
+            }
+            if (typeof lstmGaugeChart !== 'undefined' && lstmGaugeChart.data) {
+                lstmGaugeChart.data.datasets[0].data = [baseMaturity, Math.max(0, 100 - baseMaturity)];
+                lstmGaugeChart.update();
+            }
+
+            // Proyeksi 4 Hari Ke Depan (H+1 s/d H+4)
+            const matArr = [baseMaturity];
+            const soilArr = [baseSoil];
+            const tempArr = [baseTemp];
+            const labelsArr = [`Hari ${dap}`];
+
+            for (let h = 1; h <= 4; h++) {
+                const targetDay = dap + h;
+                const pMat = parseFloat(Math.min(99.9, baseMaturity + (h * 2.4)).toFixed(1));
+                const pSoil = parseFloat(Math.max(40, Math.min(95, baseSoil * Math.pow(0.97, h))).toFixed(1));
+                const pTemp = parseFloat((baseTemp + (h * 0.15)).toFixed(1));
+                const pMorph = parseFloat((baseLebar + (h * 0.45)).toFixed(2));
+
+                let stageText = "Belum Siap Panen";
+                let badgeClass = "px-2 py-0.5 rounded-full text-[9px] font-black bg-sky-900/60 text-sky-300 uppercase";
+                if (targetDay >= 36 || pMat >= 85 || pMorph >= 20.0) {
+                    stageText = "Siap Panen";
+                    badgeClass = "px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-900/60 text-emerald-300 uppercase";
+                } else if (targetDay >= 24 || pMat >= 55 || pMorph >= 12.0) {
+                    stageText = "Hampir Panen";
+                    badgeClass = "px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-900/60 text-amber-300 uppercase";
+                }
+
+                matArr.push(pMat);
+                soilArr.push(pSoil);
+                tempArr.push(pTemp);
+                labelsArr.push(`Hari ${targetDay} (H+${h})`);
+
+                if (document.getElementById(`lstmTitleH${h}`)) document.getElementById(`lstmTitleH${h}`).innerText = `HARI KE-${targetDay} (H+${h})`;
+                if (document.getElementById(`lstmBadgeH${h}`)) {
+                    document.getElementById(`lstmBadgeH${h}`).innerText = stageText;
+                    document.getElementById(`lstmBadgeH${h}`).className = badgeClass;
+                }
+                if (document.getElementById(`lstmValH${h}`)) {
+                    document.getElementById(`lstmValH${h}`).innerText = `${pMat}%`;
+                    document.getElementById(`lstmValH${h}`).className = "text-2xl font-black text-emerald-400";
+                }
+                if (document.getElementById(`lstmBarH${h}`)) document.getElementById(`lstmBarH${h}`).style.width = `${pMat}%`;
+                if (document.getElementById(`lstmStageH${h}`)) document.getElementById(`lstmStageH${h}`).innerText = stageText;
+                if (document.getElementById(`lstmSoilH${h}`)) document.getElementById(`lstmSoilH${h}`).innerText = `${pSoil} %`;
+                if (document.getElementById(`lstmTempH${h}`)) document.getElementById(`lstmTempH${h}`).innerText = `${pTemp} °C`;
+                if (document.getElementById(`lstmMorphH${h}`)) document.getElementById(`lstmMorphH${h}`).innerText = `${pMorph} cm`;
+
+                // Update Tabel Ringkasan LSTM
+                if (document.getElementById(`tableLstmTitleH${h}`)) document.getElementById(`tableLstmTitleH${h}`).innerText = `Hari +${h} (Hari ke-${targetDay})`;
+                if (document.getElementById(`tableLstmSoilH${h}`)) document.getElementById(`tableLstmSoilH${h}`).innerText = `${pSoil} %`;
+                if (document.getElementById(`tableLstmTempH${h}`)) document.getElementById(`tableLstmTempH${h}`).innerText = `${pTemp} °C`;
+                if (document.getElementById(`tableLstmKematanganH${h}`)) document.getElementById(`tableLstmKematanganH${h}`).innerText = `${pMat} %`;
+                if (document.getElementById(`tableLstmStageH${h}`)) {
+                    document.getElementById(`tableLstmStageH${h}`).innerHTML = `<span class="${badgeClass}">${stageText}</span>`;
+                }
+            }
+
+            if (typeof lstmChart !== 'undefined' && lstmChart.data) {
+                lstmChart.data.labels = labelsArr;
+                lstmChart.data.datasets[0].data = matArr;
+                lstmChart.data.datasets[1].data = soilArr;
+                lstmChart.data.datasets[2].data = tempArr;
+                lstmChart.update();
+            }
+        }
+
+        function ubahHariLstm(delta) {
+            currentDap = Math.min(42, Math.max(1, (parseInt(currentDap, 10) || 1) + delta));
+            const inputEl = document.getElementById('inputUmurTanaman');
+            if (inputEl) inputEl.value = currentDap;
+            jalankanPrediksiLSTMRealtime(dataTerakhir, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null);
+        }
+
+        function setHariLstm(val) {
+            const parsed = parseInt(val, 10);
+            if (!isNaN(parsed)) {
+                currentDap = Math.min(42, Math.max(1, parsed));
+                jalankanPrediksiLSTMRealtime(dataTerakhir, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null);
+            }
+        }
+
+        function muatUlangPrediksiLSTM() {
+            if (typeof riwayatTabel !== 'undefined' && riwayatTabel.length > 0) {
+                currentDap = hitungUmurTanamanDariDataAwal();
+            }
+            jalankanPrediksiLSTMRealtime(dataTerakhir, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null);
+        }
+
+        window.jalankanPrediksiLSTMRealtime = jalankanPrediksiLSTMRealtime;
+        window.ubahHariLstm = ubahHariLstm;
+        window.setHariLstm = setHariLstm;
+        window.muatUlangPrediksiLSTM = muatUlangPrediksiLSTM;
 
         // FUNGSI RESET PREDIKSI LSTM
         function resetPrediksiLstm() {
@@ -3248,6 +3725,14 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
                 document.getElementById('ipCam').value = savedCamIp;
                 konekKamera();
             }
+
+            // Pulihkan counter foto harian LSTM & galeri simpan kamera
+            const todayKey = new Date().toISOString().slice(0, 10);
+            try {
+                const saved = JSON.parse(localStorage.getItem('selada_lstm_daily_photos') || '{}');
+                updateDailyPhotoBadges(saved.date === todayKey ? (saved.count || 0) : 0);
+            } catch (e) {}
+            if (typeof renderHasilSimpanKamera === 'function') renderHasilSimpanKamera();
 
             // Default: Tampilkan Dashboard 1 secara full
             pilihDashboard('sec-baris1');
