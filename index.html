@@ -482,7 +482,7 @@
 
             <!-- Container Video Stream ESP32-CAM -->
             <div id="cameraContainer" class="bg-black rounded-3xl overflow-hidden flex items-center justify-center border border-slate-800 aspect-video relative min-h-[360px] shadow-2xl">
-                <img id="kameraStream" src="" alt="Kamera Offline" class="w-full h-full object-cover hidden">
+                <img id="kameraStream" src="" crossorigin="anonymous" alt="Kamera Offline" class="w-full h-full object-cover hidden">
                 <div id="camStatus" class="text-center p-6 text-gray-500 text-sm">
                     <span class="text-4xl block mb-3">📷</span>
                     <span class="font-bold text-base text-gray-300">Kamera Belum Terhubung</span><br>
@@ -1870,6 +1870,9 @@
             status.classList.remove('hidden');
             img.classList.add('hidden');
 
+            let triedWithoutCors = false;
+            img.crossOrigin = "anonymous";
+
             img.onload = function() {
                 img.classList.remove('hidden');
                 status.classList.add('hidden');
@@ -1882,6 +1885,13 @@
             };
 
             img.onerror = function() {
+                if (!triedWithoutCors) {
+                    triedWithoutCors = true;
+                    img.removeAttribute('crossorigin');
+                    img.crossOrigin = null;
+                    img.src = `http://${ip}:81/stream?t=${Date.now()}`;
+                    return;
+                }
                 img.classList.add('hidden');
                 status.classList.remove('hidden');
                 badge.innerText = "Offline";
@@ -2004,8 +2014,11 @@
                     console.warn("Canvas stream tainted by CORS, mencoba fetch /capture...", corsErr);
                 }
 
-                // 2. Coba fetch endpoint /capture ESP32-CAM sebagai Blob (paling andal untuk download file asli)
+                // 2. Coba fetch endpoint /capture ESP32-CAM sebagai Blob (jeda stream sebentar agar ESP32-CAM single-thread bisa melayani port 80 /capture)
                 try {
+                    const prevSrc = streamImg.src;
+                    streamImg.src = "";
+                    await new Promise(r => setTimeout(r, 250));
                     const captureUrl = `http://${currentCamIp}/capture?t=${Date.now()}`;
                     const resp = await fetch(captureUrl, { mode: 'cors', cache: 'no-store' });
                     if (resp.ok) {
@@ -2013,11 +2026,16 @@
                         const blobUrl = URL.createObjectURL(blob);
                         triggerDownloadFile(blobUrl, `Selada_ESP32CAM_${ts}.jpg`);
                         setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                        streamImg.src = prevSrc;
                         alert(`✅ Snapshot ESP32-CAM berhasil diunduh ke folder Download!\n\nNama file: Selada_ESP32CAM_${ts}.jpg`);
                         return;
                     }
+                    streamImg.src = prevSrc;
                 } catch (fetchErr) {
                     console.warn("Fetch /capture gagal (CORS / Mixed Content):", fetchErr);
+                    if (currentCamIp && !streamImg.src) {
+                        streamImg.src = `http://${currentCamIp}:81/stream?t=${Date.now()}`;
+                    }
                 }
 
                 // 3. Fallback terakhir jika browser memblokir CORS HTTP lokal dari HTTPS: buka /capture langsung agar user bisa Save Image As atau terunduh otomatis
@@ -2526,6 +2544,7 @@
                     let holeCount = 0;
                     let totalPlantPixels = 0;
                     let lettuceHueMatchCount = 0;
+                    let lettuceLimeCount = 0;
                     let darkGreenOtherPlantCount = 0;
                     let nonPlantBrightColorCount = 0;
                     let textureDiffSum = 0;
@@ -2574,8 +2593,12 @@
                             // Karakteristik spektrum HSV khas daun Selada Keriting (lime-green segar H: 54-136 deg, S >= 0.18, V >= 0.20)
                             if (hue >= 54 && hue <= 136 && sat >= 0.18 && val >= 0.20) {
                                 lettuceHueMatchCount++;
-                            } else if (hue > 136 && hue <= 170 || val < 0.20) {
-                                // Daun gelap/kebiruan khas tanaman hias lain (monstera/kaktus/beringin)
+                            }
+                            // Spektrum inti selada keriting hijau kekuningan cerah (H: 50-112 deg, S >= 0.20, V >= 0.25)
+                            if (hue >= 50 && hue <= 112 && sat >= 0.20 && val >= 0.25) {
+                                lettuceLimeCount++;
+                            } else if ((hue > 132 && hue <= 175) || (hue >= 112 && val < 0.26)) {
+                                // Daun hijau tua/kebiruan khas tanaman lain (bayam, kangkung, monstera, kaktus, beringin)
                                 darkGreenOtherPlantCount++;
                             }
 
@@ -2615,6 +2638,7 @@
                     const plantCoverage = totalPlantPixels / totalPixels;
                     const greenRatio = greenCount / Math.max(1, totalPlantPixels);
                     const lettuceHueRatio = lettuceHueMatchCount / Math.max(1, totalPlantPixels);
+                    const lettuceLimeRatio = lettuceLimeCount / Math.max(1, totalPlantPixels);
                     const otherPlantRatio = darkGreenOtherPlantCount / Math.max(1, totalPlantPixels);
                     const nonPlantColorRatio = nonPlantBrightColorCount / totalPixels;
                     const boxArea = Math.max(1, (maxX - minX) * (maxY - minY));
@@ -2622,15 +2646,15 @@
                     const avgTexture = textureDiffSum / Math.max(1, textureSamples);
 
                     let rejectReason = "";
-                    if (plantCoverage < 0.07 || totalPlantPixels < 1400 || density < 0.14) {
+                    if (plantCoverage < 0.08 || totalPlantPixels < 1500 || density < 0.16) {
                         rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (kanopi daun hijau tidak ditemukan / terlalu kecil).";
-                    } else if (lettuceHueRatio < 0.62 || otherPlantRatio > 0.35) {
+                    } else if (lettuceHueRatio < 0.65 || lettuceLimeRatio < 0.30 || otherPlantRatio > 0.32) {
                         rejectReason = "Spektrum warna daun tidak sesuai karakteristik Selada Keriting (terdeteksi tanaman jenis lain / bukan selada).";
-                    } else if (nonPlantColorRatio > 0.32 && plantCoverage < 0.25) {
+                    } else if (nonPlantColorRatio > 0.25 && plantCoverage < 0.28) {
                         rejectReason = "Terdeteksi objek non-selada dominan (bunga/makanan/benda) pada citra.";
-                    } else if (avgTexture < 2.2 && plantCoverage > 0.70) {
-                        rejectReason = "Citra terdeteksi bidang hijau polos/sintetis (bukan tekstur daun selada keriting asli).";
-                    } else if (greenRatio < 0.52) {
+                    } else if (avgTexture < 2.5 && plantCoverage > 0.60) {
+                        rejectReason = "Citra terdeteksi bidang hijau polos/halus (bukan tekstur daun selada keriting asli).";
+                    } else if (greenRatio < 0.55) {
                         rejectReason = "Kadar klorofil daun hijau segar terlalu rendah untuk tanaman selada keriting.";
                     }
 
@@ -2775,7 +2799,8 @@ Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan ga
                     sessionCnnTriggered = true;
 
                     // 11. OTOMATIS MASUK KE PREDIKSI LSTM & JALANKAN PREDIKSI (Maksimal 25 Foto per Hari)
-                    const todayKey = new Date().toISOString().slice(0, 10);
+                    const _nowLocal = new Date();
+                    const todayKey = `${_nowLocal.getFullYear()}-${String(_nowLocal.getMonth() + 1).padStart(2, '0')}-${String(_nowLocal.getDate()).padStart(2, '0')}`;
                     let dailyTracker = { date: todayKey, count: 0 };
                     try {
                         const saved = JSON.parse(localStorage.getItem('selada_lstm_daily_photos') || '{}');
@@ -3728,7 +3753,8 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             }
 
             // Pulihkan counter foto harian LSTM & galeri simpan kamera
-            const todayKey = new Date().toISOString().slice(0, 10);
+            const _nowInit = new Date();
+            const todayKey = `${_nowInit.getFullYear()}-${String(_nowInit.getMonth() + 1).padStart(2, '0')}-${String(_nowInit.getDate()).padStart(2, '0')}`;
             try {
                 const saved = JSON.parse(localStorage.getItem('selada_lstm_daily_photos') || '{}');
                 updateDailyPhotoBadges(saved.date === todayKey ? (saved.count || 0) : 0);
