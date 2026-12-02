@@ -2602,15 +2602,15 @@
                             if (y < minY) minY = y;
                             if (y > maxY) maxY = y;
 
-                            // Karakteristik spektrum HSV khas daun Selada Keriting (lime-green segar H: 54-136 deg, S >= 0.18, V >= 0.20)
-                            if (hue >= 54 && hue <= 136 && sat >= 0.18 && val >= 0.20) {
+                            // Karakteristik spektrum HSV khas daun Selada Keriting (mendukung kamera HP maupun ESP32-CAM saturasi rendah: H 48-140 deg, S >= 0.06, V >= 0.16)
+                            if (hue >= 48 && hue <= 140 && sat >= 0.06 && val >= 0.16) {
                                 lettuceHueMatchCount++;
                             }
-                            // Spektrum inti selada keriting hijau kekuningan cerah (H: 50-112 deg, S >= 0.20, V >= 0.25)
-                            if (hue >= 50 && hue <= 112 && sat >= 0.20 && val >= 0.25) {
+                            // Spektrum inti selada keriting hijau cerah (H: 48-118 deg, S >= 0.06, V >= 0.18)
+                            if (hue >= 48 && hue <= 118 && sat >= 0.06 && val >= 0.18) {
                                 lettuceLimeCount++;
-                            } else if ((hue > 132 && hue <= 175) || (hue >= 112 && val < 0.26)) {
-                                // Daun hijau tua/kebiruan khas tanaman lain (bayam, kangkung, monstera, kaktus, beringin)
+                            } else if (hue > 142 || (hue >= 120 && val < 0.18)) {
+                                // Daun hijau sangat tua/kebiruan khas tanaman lain (monstera, beringin, kaktus, dll)
                                 darkGreenOtherPlantCount++;
                             }
 
@@ -2658,15 +2658,15 @@
                     const avgTexture = textureDiffSum / Math.max(1, textureSamples);
 
                     let rejectReason = "";
-                    if (plantCoverage < 0.08 || totalPlantPixels < 1500 || density < 0.16) {
+                    if (plantCoverage < 0.035 || totalPlantPixels < 1200 || density < 0.06) {
                         rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (kanopi daun hijau tidak ditemukan / terlalu kecil).";
-                    } else if (lettuceHueRatio < 0.65 || lettuceLimeRatio < 0.30 || otherPlantRatio > 0.32) {
+                    } else if (lettuceHueRatio < 0.45 || otherPlantRatio > 0.48) {
                         rejectReason = "Spektrum warna daun tidak sesuai karakteristik Selada Keriting (terdeteksi tanaman jenis lain / bukan selada).";
-                    } else if (nonPlantColorRatio > 0.25 && plantCoverage < 0.28) {
+                    } else if (nonPlantColorRatio > 0.30 && plantCoverage < 0.25) {
                         rejectReason = "Terdeteksi objek non-selada dominan (bunga/makanan/benda) pada citra.";
-                    } else if (avgTexture < 2.5 && plantCoverage > 0.60) {
+                    } else if (avgTexture < 2.0 && plantCoverage > 0.65) {
                         rejectReason = "Citra terdeteksi bidang hijau polos/halus (bukan tekstur daun selada keriting asli).";
-                    } else if (greenRatio < 0.55) {
+                    } else if (greenRatio < 0.42) {
                         rejectReason = "Kadar klorofil daun hijau segar terlalu rendah untuk tanaman selada keriting.";
                     }
 
