@@ -2716,7 +2716,8 @@ Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan ga
 
                     // 7. Update Tampilan Hasil Prediksi Tingkat Kematangan (Persis Gambar 2)
                     if (document.getElementById('cnnFaseBadgeTop')) {
-                        document.getElementById('cnnFaseBadgeTop').innerText = `${fase} (${(fase === 'Siap Panen' ? probSiap : (fase === 'Mendekati Panen' ? probDekat : probTumbuh))}%)`;
+                        const topProb = (fase === 'Siap Panen') ? probSiap : ((fase.includes('Hampir') || fase.includes('Sedang')) ? probDekat : probTumbuh);
+                        document.getElementById('cnnFaseBadgeTop').innerText = `${fase} (${topProb}%)`;
                     }
                     if (document.getElementById('cnnLebarDaunTerukur')) {
                         document.getElementById('cnnLebarDaunTerukur').innerText = lebar_cm + " cm";
@@ -3100,12 +3101,12 @@ Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan ga
         }
 
         // ================= INISIALISASI GRAFIK CNN (VERTIKAL 3 KELAS & PARAMETER PANEN) =================
-        // 1. Grafik Batang Vertikal 3 Kelas (Masa Pertumbuhan, Mendekati Panen, Siap Panen - Persis Gambar 2)
+        // 1. Grafik Batang Vertikal 3 Kelas (Belum Siap Panen, Sedang / Hampir Siap, Siap Panen)
         const ctxPhase = document.getElementById('cnnPhaseBarChart').getContext('2d');
         const cnnPhaseBarChart = new Chart(ctxPhase, {
             type: 'bar',
             data: {
-                labels: ['Masa Pertumbuhan', 'Mendekati Panen', 'Siap Panen'],
+                labels: ['Belum Siap Panen', 'Sedang / Hampir', 'Siap Panen'],
                 datasets: [{
                     label: 'Probabilitas (%)',
                     data: [0, 0, 0],
