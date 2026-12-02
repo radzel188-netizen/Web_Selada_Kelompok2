@@ -293,12 +293,15 @@
                     </h2>
                     <p class="text-xs text-gray-400 mt-0.5">Pemantauan telemetri mikrokontroler, kelembapan tanah, suhu & kelembapan udara secara real-time</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Firebase Realtime Sinkron
                     </span>
                     <button onclick="catatDataTabel()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-lg shadow-blue-600/30 transition flex items-center gap-1.5">
                         <span>📸</span> Ambil Data
+                    </button>
+                    <button onclick="toggleAuto10Menit()" id="btnAuto10mTop" class="bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5" title="Ambil data otomatis setiap 10 menit dari data terakhir">
+                        <span>⏱️</span> <span>Auto 10m: OFF</span>
                     </button>
                 </div>
             </div>
@@ -355,10 +358,13 @@
                     <p class="text-xs text-gray-400 mt-0.5">Tersimpan di Cloud Database, bisa dibuka dari perangkat mana pun (Laptop, HP, Tablet)</p>
                 </div>
                 
-                <!-- Tombol Ambil Data & Download Excel -->
-                <div class="flex items-center gap-2">
+                <!-- Tombol Ambil Data, Auto 10 Menit & Download Excel -->
+                <div class="flex flex-wrap items-center gap-2">
                     <button onclick="catatDataTabel()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
                         <span>📸</span> Ambil Data
+                    </button>
+                    <button onclick="toggleAuto10Menit()" id="btnAuto10mTable" class="bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5" title="Ambil data otomatis setiap 10 menit dari data terakhir">
+                        <span>⏱️</span> <span>Auto 10m: OFF</span>
                     </button>
                     <button onclick="downloadExcel()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition flex items-center gap-2">
                         <span>📥</span> Download Excel (.xlsx)
@@ -2346,7 +2352,95 @@
             });
         }
 
-        function catatDataTabel() {
+        let auto10MinEnabled = false;
+        let auto10MinIntervalId = null;
+        let lastAutoCaptureMs = 0;
+        let isAutoSaving10m = false;
+        const AUTO_10_MIN_MS = 10 * 60 * 1000;
+
+        function parseDateTimeDariRiwayat(row) {
+            if (row && typeof row.timestamp === 'number' && row.timestamp > 0) {
+                return row.timestamp;
+            }
+            if (row && typeof row.waktu === 'string') {
+                const m = row.waktu.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[,\s]+(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?)?/);
+                if (m) {
+                    const day = parseInt(m[1], 10);
+                    const month = parseInt(m[2], 10) - 1;
+                    const year = parseInt(m[3], 10);
+                    const hr = m[4] ? parseInt(m[4], 10) : 0;
+                    const min = m[5] ? parseInt(m[5], 10) : 0;
+                    const sec = m[6] ? parseInt(m[6], 10) : 0;
+                    const d = new Date(year, month, day, hr, min, sec);
+                    if (!isNaN(d.getTime())) return d.getTime();
+                }
+            }
+            return 0;
+        }
+
+        function getLatestDataTimestampMs() {
+            let latest = lastAutoCaptureMs || 0;
+            if (typeof riwayatTabel !== 'undefined' && riwayatTabel.length > 0) {
+                const t0 = parseDateTimeDariRiwayat(riwayatTabel[0]);
+                if (t0 > latest) latest = t0;
+            }
+            return latest;
+        }
+
+        function updateAuto10mButtonsUI(remainingMs) {
+            const btns = [document.getElementById('btnAuto10mTop'), document.getElementById('btnAuto10mTable')];
+            btns.forEach(btn => {
+                if (!btn) return;
+                if (!auto10MinEnabled) {
+                    btn.className = "bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5";
+                    btn.innerHTML = '<span>⏱️</span> <span>Auto 10m: OFF</span>';
+                } else {
+                    const secTotal = Math.max(0, Math.ceil((remainingMs || 0) / 1000));
+                    const mm = String(Math.floor(secTotal / 60)).padStart(2, '0');
+                    const ss = String(secTotal % 60).padStart(2, '0');
+                    btn.className = "bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/60 font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5 shadow-lg shadow-emerald-950/30";
+                    btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> <span>Auto 10m: ON (${mm}:${ss})</span>`;
+                }
+            });
+        }
+
+        function tickAuto10Menit() {
+            if (!auto10MinEnabled) return;
+            const nowMs = Date.now();
+            let lastMs = getLatestDataTimestampMs();
+            if (!lastMs) {
+                lastMs = nowMs - AUTO_10_MIN_MS; // Tabel masih kosong -> langsung ambil data pertama
+            }
+            const elapsed = nowMs - lastMs;
+            const remaining = Math.max(0, AUTO_10_MIN_MS - elapsed);
+            updateAuto10mButtonsUI(remaining);
+
+            if (elapsed >= AUTO_10_MIN_MS && !isAutoSaving10m) {
+                isAutoSaving10m = true;
+                lastAutoCaptureMs = nowMs;
+                catatDataTabel(true);
+            }
+        }
+
+        function toggleAuto10Menit(forceState) {
+            auto10MinEnabled = (typeof forceState === 'boolean') ? forceState : !auto10MinEnabled;
+            try { localStorage.setItem('selada_auto_10min', auto10MinEnabled ? 'true' : 'false'); } catch (e) {}
+
+            if (auto10MinIntervalId) {
+                clearInterval(auto10MinIntervalId);
+                auto10MinIntervalId = null;
+            }
+
+            if (auto10MinEnabled) {
+                tickAuto10Menit();
+                auto10MinIntervalId = setInterval(tickAuto10Menit, 1000);
+            } else {
+                updateAuto10mButtonsUI(0);
+            }
+        }
+        window.toggleAuto10Menit = toggleAuto10Menit;
+
+        function catatDataTabel(isAuto = false) {
             // Evaluasi status kondisi tanah sesuai kriteria terbaru (<65% Kering, 65-78% Normal, >78% Basah)
             let sTanah = "Normal";
             const soil = parseFloat(dataTerakhir.kelembapan_tanah) || 0;
@@ -2364,13 +2458,18 @@
                 timestamp: firebase.database.ServerValue.TIMESTAMP
             };
 
+            lastAutoCaptureMs = Date.now();
             dbTabel.push(itemBaru)
                 .then(() => {
+                    isAutoSaving10m = false;
                     jalankanPrediksiLSTMRealtime(itemBaru);
-                    alert("✅ Data sensor berhasil dicatat ke Database Cloud!\n\nProyeksi pertumbuhan 4 hari ke depan pada menu Prediksi LSTM telah otomatis diperbarui.");
+                    if (!isAuto) {
+                        alert("✅ Data sensor berhasil dicatat ke Database Cloud!\n\nProyeksi pertumbuhan 4 hari ke depan pada menu Prediksi LSTM telah otomatis diperbarui.");
+                    }
                 })
                 .catch(err => {
-                    alert("Gagal menyimpan ke database: " + err.message);
+                    isAutoSaving10m = false;
+                    if (!isAuto) alert("Gagal menyimpan ke database: " + err.message);
                 });
         }
 
@@ -3856,6 +3955,11 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             } catch (e) {}
             if (typeof renderPerbandinganCnn === 'function') renderPerbandinganCnn();
             if (typeof renderHasilSimpanKamera === 'function') renderHasilSimpanKamera();
+            try {
+                if (localStorage.getItem('selada_auto_10min') === 'true') {
+                    toggleAuto10Menit(true);
+                }
+            } catch (e) {}
 
             // Default: Tampilkan Dashboard 1 secara full
             pilihDashboard('sec-baris1');
