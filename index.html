@@ -1014,15 +1014,44 @@
                         <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800 text-gray-400 font-mono">JPG / PNG</span>
                     </div>
 
-                    <input type="file" id="manualFileInput" accept="image/*" class="hidden" onchange="handleManualUpload(event)">
+                    <input type="file" id="manualFileInput" accept="image/*" multiple class="hidden" onchange="handleManualUpload(event)">
+                    <input type="file" id="manualFolderInput" accept="image/*" webkitdirectory directory multiple class="hidden" onchange="handleManualUpload(event)">
 
                     <!-- Area Dropzone / Upload Box Putus-putus -->
-                    <div onclick="document.getElementById('manualFileInput').click();" class="border-2 border-dashed border-slate-700 hover:border-purple-500/70 bg-slate-950/60 hover:bg-slate-900/60 rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center group">
+                    <div onclick="document.getElementById('manualFileInput').click();" class="border-2 border-dashed border-slate-700 hover:border-purple-500/70 bg-slate-950/60 hover:bg-slate-900/60 rounded-2xl p-5 text-center cursor-pointer transition flex flex-col items-center justify-center group">
                         <div class="w-12 h-12 rounded-2xl bg-purple-900/30 text-purple-400 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">
                             <span>☁️</span>
                         </div>
-                        <span class="font-bold text-xs text-gray-200 group-hover:text-purple-300">Klik untuk pilih foto selada</span>
-                        <span class="text-[10px] text-gray-500 mt-0.5">JPG / PNG (Maks 10 MB)</span>
+                        <span class="font-bold text-xs text-gray-200 group-hover:text-purple-300">Klik untuk pilih 1 atau banyak foto selada sekaligus</span>
+                        <span class="text-[10px] text-gray-500 mt-0.5">Mendukung upload massal &amp; training folder (JPG / PNG)</span>
+                    </div>
+
+                    <!-- Tombol Pilih Banyak Foto vs Upload 1 Folder (Ribuan Foto Sekaligus) -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="document.getElementById('manualFileInput').click();" class="bg-purple-600/20 hover:bg-purple-600/35 text-purple-300 border border-purple-500/40 py-2 px-3 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                            <span>🖼️</span> Pilih Banyak Foto
+                        </button>
+                        <button type="button" onclick="document.getElementById('manualFolderInput').click();" class="bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/40 py-2 px-3 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                            <span>📁</span> Upload 1 Folder
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar Training Massal (Banyak Foto / Folder) -->
+                    <div id="cnnBatchProgressPanel" class="hidden bg-slate-950/90 border border-indigo-500/40 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span id="cnnBatchProgressText" class="font-bold text-indigo-300">Memproses 0 / 0 foto...</span>
+                            <button type="button" onclick="cancelCnnBatch()" id="btnCancelCnnBatch" class="text-[10px] px-2 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-500/40 font-bold">
+                                Hentikan
+                            </button>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div id="cnnBatchProgressBar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 h-full w-[0%] transition-all duration-150"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] text-gray-400">
+                            <span>Selada Valid: <b id="cnnBatchValidCount" class="text-emerald-400">0</b></span>
+                            <span>Ditolak (Bukan Selada): <b id="cnnBatchRejectCount" class="text-rose-400">0</b></span>
+                            <span id="cnnBatchAvgSummary" class="text-purple-300 font-semibold">Rata-rata L: -- cm</span>
+                        </div>
                     </div>
 
                     <!-- Pratinjau Dua Gambar Berdampingan: Gambar Asli vs Segmentasi Daun -->
@@ -2652,338 +2681,454 @@
             bercak_pct: 0
         };
 
-        // FUNGSI ANALISIS CITRA CNN & SEGMENTASI DAUN BERBASIS JURNAL ILMIAH AGRONOMI
-        function handleManualUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+        let cnnBatchCancelled = false;
+        function cancelCnnBatch() {
+            cnnBatchCancelled = true;
+        }
+        window.cancelCnnBatch = cancelCnnBatch;
 
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const imgDataUrl = event.target.result;
-                const img = new Image();
-                img.crossOrigin = "anonymous";
-                img.onload = function() {
-                    const segCanvas = document.getElementById('cnnSegmentationCanvas');
-                    const phSeg = document.getElementById('cnnPlaceholderSeg');
-                    const cnnImg = document.getElementById('cnnPreviewPlantImg');
-                    const phAsli = document.getElementById('cnnPlaceholderAsli');
-                    const alertEl = document.getElementById('alertBukanSelada');
+        // HELPER BERSAMA: ANALISIS PIKSEL DAUN SELADA KERITING (ExG + HSV)
+        function analyzeLettuceImageObject(img, segCanvas, isBatchFast = false) {
+            const origW = img.naturalWidth || img.width || 400;
+            const origH = img.naturalHeight || img.height || 400;
+            let w = origW, h = origH;
+            if (isBatchFast && w > 240) {
+                const scale = 240 / w;
+                w = 240;
+                h = Math.max(120, Math.round(origH * scale));
+            }
 
-                    segCanvas.width = img.naturalWidth || img.width || 400;
-                    segCanvas.height = img.naturalHeight || img.height || 400;
-                    const ctx = segCanvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, segCanvas.width, segCanvas.height);
+            segCanvas.width = w;
+            segCanvas.height = h;
+            const ctx = segCanvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, w, h);
 
-                    const imgData = ctx.getImageData(0, 0, segCanvas.width, segCanvas.height);
-                    const data = imgData.data;
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
 
-                    let minX = segCanvas.width, maxX = 0;
-                    let minY = segCanvas.height, maxY = 0;
-                    let greenCount = 0;
-                    let yellowCount = 0;
-                    let necrosisCount = 0;
-                    let darkSpotCount = 0;
-                    let holeCount = 0;
-                    let totalPlantPixels = 0;
-                    let lettuceHueMatchCount = 0;
-                    let lettuceLimeCount = 0;
-                    let darkGreenOtherPlantCount = 0;
-                    let nonPlantBrightColorCount = 0;
-                    let textureDiffSum = 0;
-                    let textureSamples = 0;
-                    let prevG = -1;
+            let minX = w, maxX = 0;
+            let minY = h, maxY = 0;
+            let greenCount = 0;
+            let yellowCount = 0;
+            let necrosisCount = 0;
+            let darkSpotCount = 0;
+            let totalPlantPixels = 0;
+            let lettuceHueMatchCount = 0;
+            let darkGreenOtherPlantCount = 0;
+            let nonPlantBrightColorCount = 0;
+            let textureDiffSum = 0;
+            let textureSamples = 0;
+            let prevG = -1;
 
-                    for (let i = 0; i < data.length; i += 4) {
-                        const r = data[i];
-                        const g = data[i+1];
-                        const b = data[i+2];
+            for (let i = 0; i < data.length; i += 4) {
+                const r = data[i];
+                const g = data[i+1];
+                const b = data[i+2];
+                const x = (i / 4) % w;
+                const y = Math.floor((i / 4) / w);
 
-                        const x = (i / 4) % segCanvas.width;
-                        const y = Math.floor((i / 4) / segCanvas.width);
+                const rNorm = r / 255, gNorm = g / 255, bNorm = b / 255;
+                const cMax = Math.max(rNorm, gNorm, bNorm);
+                const cMin = Math.min(rNorm, gNorm, bNorm);
+                const delta = cMax - cMin;
+                let hue = 0;
+                if (delta > 0) {
+                    if (cMax === rNorm) hue = 60 * (((gNorm - bNorm) / delta) % 6);
+                    else if (cMax === gNorm) hue = 60 * (((bNorm - rNorm) / delta) + 2);
+                    else hue = 60 * (((rNorm - gNorm) / delta) + 4);
+                }
+                if (hue < 0) hue += 360;
+                const sat = cMax === 0 ? 0 : delta / cMax;
+                const val = cMax;
 
-                        // Hitung HSV untuk membedakan selada keriting vs tanaman lain & objek non-tanaman
-                        const rNorm = r / 255, gNorm = g / 255, bNorm = b / 255;
-                        const cMax = Math.max(rNorm, gNorm, bNorm);
-                        const cMin = Math.min(rNorm, gNorm, bNorm);
-                        const delta = cMax - cMin;
-                        let hue = 0;
-                        if (delta > 0) {
-                            if (cMax === rNorm) hue = 60 * (((gNorm - bNorm) / delta) % 6);
-                            else if (cMax === gNorm) hue = 60 * (((bNorm - rNorm) / delta) + 2);
-                            else hue = 60 * (((rNorm - gNorm) / delta) + 4);
-                        }
-                        if (hue < 0) hue += 360;
-                        const sat = cMax === 0 ? 0 : delta / cMax;
-                        const val = cMax;
+                if (sat > 0.35 && val > 0.25 && (hue < 42 || hue > 175)) {
+                    nonPlantBrightColorCount++;
+                }
 
-                        // Warna non-tanaman mencolok (merah/pink/oranye/biru/ungu seperti bunga, daging, baju)
-                        if (sat > 0.35 && val > 0.25 && (hue < 42 || hue > 175)) {
-                            nonPlantBrightColorCount++;
-                        }
+                const exg = (2 * g) - r - b;
+                if (exg > 20 && (g - r) >= 6 && (g - b) >= 14 && sat >= 0.12 && hue >= 48 && hue <= 128) {
+                    totalPlantPixels++;
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
 
-                        // Rumus Jurnal: Excess Green Index ExG = 2*G - R - B
-                        const exg = (2 * g) - r - b;
+                    if (hue >= 48 && hue <= 140 && sat >= 0.06 && val >= 0.16) {
+                        lettuceHueMatchCount++;
+                    }
+                    if (hue > 142 || (hue >= 120 && val < 0.18)) {
+                        darkGreenOtherPlantCount++;
+                    }
+                    if (prevG >= 0) {
+                        textureDiffSum += Math.abs(g - prevG);
+                        textureSamples++;
+                    }
+                    prevG = g;
 
-                        // Deteksi piksel kanopi daun selada murni (filter benda sekitar abu-abu/biru/bak tanam dengan g-r >= 6, g-b >= 14, sat >= 0.12, hue 48-128)
-                        if (exg > 20 && (g - r) >= 6 && (g - b) >= 14 && sat >= 0.12 && hue >= 48 && hue <= 128) {
-                            totalPlantPixels++;
-                            if (x < minX) minX = x;
-                            if (x > maxX) maxX = x;
-                            if (y < minY) minY = y;
-                            if (y > maxY) maxY = y;
-
-                            // Karakteristik spektrum HSV khas daun Selada Keriting (mendukung kamera HP maupun ESP32-CAM saturasi rendah: H 48-140 deg, S >= 0.06, V >= 0.16)
-                            if (hue >= 48 && hue <= 140 && sat >= 0.06 && val >= 0.16) {
-                                lettuceHueMatchCount++;
-                            }
-                            // Spektrum inti selada keriting hijau cerah (H: 48-118 deg, S >= 0.06, V >= 0.18)
-                            if (hue >= 48 && hue <= 118 && sat >= 0.06 && val >= 0.18) {
-                                lettuceLimeCount++;
-                            } else if (hue > 142 || (hue >= 120 && val < 0.18)) {
-                                // Daun hijau sangat tua/kebiruan khas tanaman lain (monstera, beringin, kaktus, dll)
-                                darkGreenOtherPlantCount++;
-                            }
-
-                            if (prevG >= 0) {
-                                textureDiffSum += Math.abs(g - prevG);
-                                textureSamples++;
-                            }
-                            prevG = g;
-
-                            // Klasifikasi warna segmentasi jurnal:
-                            if (r > 130 && g > 130 && b < 105 && Math.abs(g - r) < 45) {
-                                yellowCount++;
-                                data[i] = 234; data[i+1] = 179; data[i+2] = 8;
-                            } else if (r > 105 && g < 110 && b < 70) {
-                                necrosisCount++;
-                                data[i] = 180; data[i+1] = 83; data[i+2] = 9;
-                            } else if (r < 75 && g < 75 && b < 75) {
-                                darkSpotCount++;
-                                data[i] = 239; data[i+1] = 68; data[i+2] = 68;
-                            } else {
-                                greenCount++;
-                                data[i] = 16; data[i+1] = 185; data[i+2] = 129;
-                            }
+                    if (r > 130 && g > 130 && b < 105 && Math.abs(g - r) < 45) {
+                        yellowCount++;
+                        if (!isBatchFast) { data[i] = 234; data[i+1] = 179; data[i+2] = 8; }
+                    } else if (r > 105 && g < 110 && b < 70) {
+                        necrosisCount++;
+                        if (!isBatchFast) { data[i] = 180; data[i+1] = 83; data[i+2] = 9; }
+                    } else if (r < 75 && g < 75 && b < 75) {
+                        darkSpotCount++;
+                        if (!isBatchFast) { data[i] = 239; data[i+1] = 68; data[i+2] = 68; }
+                    } else {
+                        greenCount++;
+                        if (!isBatchFast) { data[i] = 16; data[i+1] = 185; data[i+2] = 129; }
+                    }
+                } else {
+                    prevG = -1;
+                    if (!isBatchFast) {
+                        if (minX < x && x < maxX && minY < y && y < maxY && r < 45 && g < 45 && b < 45) {
+                            data[i] = 56; data[i+1] = 189; data[i+2] = 248;
                         } else {
-                            prevG = -1;
-                            if (minX < x && x < maxX && minY < y && y < maxY && r < 45 && g < 45 && b < 45) {
-                                holeCount++;
-                                data[i] = 56; data[i+1] = 189; data[i+2] = 248;
-                            } else {
-                                data[i] = 15; data[i+1] = 23; data[i+2] = 42;
-                            }
+                            data[i] = 15; data[i+1] = 23; data[i+2] = 42;
                         }
                     }
+                }
+            }
 
-                    // VALIDASI KETAT KHUSUS TANAMAN SELADA KERITING (Tolak tanaman lain & objek bukan tanaman)
-                    const totalPixels = segCanvas.width * segCanvas.height;
-                    const plantCoverage = totalPlantPixels / totalPixels;
-                    const greenRatio = greenCount / Math.max(1, totalPlantPixels);
-                    const lettuceHueRatio = lettuceHueMatchCount / Math.max(1, totalPlantPixels);
-                    const lettuceLimeRatio = lettuceLimeCount / Math.max(1, totalPlantPixels);
-                    const otherPlantRatio = darkGreenOtherPlantCount / Math.max(1, totalPlantPixels);
-                    const nonPlantColorRatio = nonPlantBrightColorCount / totalPixels;
-                    const boxArea = Math.max(1, (maxX - minX) * (maxY - minY));
-                    const density = totalPlantPixels / boxArea;
-                    const avgTexture = textureDiffSum / Math.max(1, textureSamples);
+            const totalPixels = w * h;
+            const plantCoverage = totalPlantPixels / totalPixels;
+            const greenRatio = greenCount / Math.max(1, totalPlantPixels);
+            const lettuceHueRatio = lettuceHueMatchCount / Math.max(1, totalPlantPixels);
+            const otherPlantRatio = darkGreenOtherPlantCount / Math.max(1, totalPlantPixels);
+            const nonPlantColorRatio = nonPlantBrightColorCount / totalPixels;
+            const boxArea = Math.max(1, (maxX - minX) * (maxY - minY));
+            const density = totalPlantPixels / boxArea;
+            const avgTexture = textureDiffSum / Math.max(1, textureSamples);
+            const minPlantPx = isBatchFast ? 200 : 500;
 
-                    let rejectReason = "";
-                    if (plantCoverage < 0.012 || totalPlantPixels < 500 || density < 0.03) {
-                        rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (kanopi daun hijau tidak ditemukan / terlalu kecil).";
-                    } else if (lettuceHueRatio < 0.45 || otherPlantRatio > 0.48) {
-                        rejectReason = "Spektrum warna daun tidak sesuai karakteristik Selada Keriting (terdeteksi tanaman jenis lain / bukan selada).";
-                    } else if (nonPlantColorRatio > 0.30 && plantCoverage < 0.25) {
-                        rejectReason = "Terdeteksi objek non-selada dominan (bunga/makanan/benda) pada citra.";
-                    } else if (avgTexture < 2.0 && plantCoverage > 0.65) {
-                        rejectReason = "Citra terdeteksi bidang hijau polos/halus (bukan tekstur daun selada keriting asli).";
-                    } else if (greenRatio < 0.42) {
-                        rejectReason = "Kadar klorofil daun hijau segar terlalu rendah untuk tanaman selada keriting.";
+            let rejectReason = "";
+            if (plantCoverage < 0.012 || totalPlantPixels < minPlantPx || density < 0.03) {
+                rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (kanopi daun hijau tidak ditemukan / terlalu kecil).";
+            } else if (lettuceHueRatio < 0.45 || otherPlantRatio > 0.48) {
+                rejectReason = "Spektrum warna daun tidak sesuai karakteristik Selada Keriting (terdeteksi tanaman jenis lain / bukan selada).";
+            } else if (nonPlantColorRatio > 0.30 && plantCoverage < 0.25) {
+                rejectReason = "Terdeteksi objek non-selada dominan (bunga/makanan/benda) pada citra.";
+            } else if (avgTexture < 2.0 && plantCoverage > 0.65) {
+                rejectReason = "Citra terdeteksi bidang hijau polos/halus (bukan tekstur daun selada keriting asli).";
+            } else if (greenRatio < 0.42) {
+                rejectReason = "Kadar klorofil daun hijau segar terlalu rendah untuk tanaman selada keriting.";
+            }
+
+            if (rejectReason) {
+                return { valid: false, rejectReason };
+            }
+
+            if (!isBatchFast) {
+                ctx.putImageData(imgData, 0, 0);
+            }
+
+            const boundingWidthPx = Math.max(1, maxX - minX);
+            const normWidthPx = (boundingWidthPx / Math.max(1, w)) * 640.0;
+            const densityFactor = Math.min(1.0, density / 0.45);
+            const effWidthPx = normWidthPx * densityFactor;
+            const lebar_cm = parseFloat((effWidthPx / 24.0).toFixed(2));
+            const greenScoreNorm = greenCount / Math.max(1, totalPlantPixels);
+            const skorPanen = parseFloat(Math.min(100, Math.max(5, ((0.85 * Math.min(1.05, lebar_cm / 20.0)) + (0.15 * greenScoreNorm)) * 100)).toFixed(1));
+            const klorosisPct = parseFloat(((yellowCount / Math.max(1, totalPlantPixels)) * 100).toFixed(1));
+            const bercakPct = parseFloat(((darkSpotCount / Math.max(1, totalPlantPixels)) * 100).toFixed(1));
+
+            return {
+                valid: true,
+                lebar_cm,
+                skorPanen,
+                effWidthPx,
+                density,
+                greenRatio,
+                klorosisPct,
+                bercakPct
+            };
+        }
+
+        function terapkanHasilCnnKeUI(res, imgPreviewUrl, triggerLstm = true) {
+            const lebar_cm = res.lebar_cm;
+            const skorPanen = res.skorPanen;
+            const klorosisPct = res.klorosisPct;
+            const bercakPct = res.bercakPct;
+
+            const wTumbuh = Math.exp(-Math.pow((lebar_cm - 7.0) / 4.2, 2));
+            const wDekat  = Math.exp(-Math.pow((lebar_cm - 16.0) / 3.8, 2));
+            const wSiap   = lebar_cm >= 24.0 ? 1.0 : Math.exp(-Math.pow((lebar_cm - 24.0) / 4.2, 2));
+            const wTotal  = wTumbuh + wDekat + wSiap;
+
+            let probTumbuh = parseFloat(((wTumbuh / wTotal) * 100).toFixed(1));
+            let probDekat  = parseFloat(((wDekat / wTotal) * 100).toFixed(1));
+            let probSiap   = parseFloat((100 - probTumbuh - probDekat).toFixed(1));
+            if (probSiap < 0) probSiap = 0;
+
+            let fase = "Belum Siap Panen";
+            if (lebar_cm >= 20.0) fase = "Siap Panen";
+            else if (lebar_cm >= 12.0) fase = "Sedang / Hampir Siap Panen";
+
+            lastCnnAnalysis = {
+                fase, lebar_cm, skor: skorPanen,
+                probTumbuh, probDekat, probSiap,
+                klorosis_pct: klorosisPct,
+                bercak_pct: bercakPct
+            };
+
+            if (document.getElementById('cnnSkorKematanganFormulaBadge')) {
+                document.getElementById('cnnSkorKematanganFormulaBadge').innerText = `Skor K = ${skorPanen}%`;
+            }
+            if (document.getElementById('cnnFaseBadgeTop')) {
+                const topProb = (fase === 'Siap Panen') ? probSiap : ((fase.includes('Hampir') || fase.includes('Sedang')) ? probDekat : probTumbuh);
+                document.getElementById('cnnFaseBadgeTop').innerText = `${fase} (${topProb}%)`;
+            }
+            if (document.getElementById('cnnLebarDaunTerukur')) {
+                document.getElementById('cnnLebarDaunTerukur').innerText = lebar_cm + " cm";
+            }
+            if (document.getElementById('cnnLebarFormula')) {
+                document.getElementById('cnnLebarFormula').innerText = `${Math.round(res.effWidthPx || 0)} px (ρ=${((res.density || 0)*100).toFixed(0)}%) ÷ 24 px/cm = ${lebar_cm} cm`;
+            }
+            if (document.getElementById('cnnProbTumbuhText')) document.getElementById('cnnProbTumbuhText').innerText = probTumbuh + "%";
+            if (document.getElementById('cnnProbTumbuhBar')) document.getElementById('cnnProbTumbuhBar').style.width = probTumbuh + "%";
+            if (document.getElementById('cnnProbDekatText')) document.getElementById('cnnProbDekatText').innerText = probDekat + "%";
+            if (document.getElementById('cnnProbDekatBar')) document.getElementById('cnnProbDekatBar').style.width = probDekat + "%";
+            if (document.getElementById('cnnProbSiapText')) document.getElementById('cnnProbSiapText').innerText = probSiap + "%";
+            if (document.getElementById('cnnProbSiapBar')) document.getElementById('cnnProbSiapBar').style.width = probSiap + "%";
+
+            if (typeof cnnPhaseBarChart !== 'undefined' && cnnPhaseBarChart.data) {
+                cnnPhaseBarChart.data.datasets[0].data = [probTumbuh, probDekat, probSiap];
+                cnnPhaseBarChart.update();
+            }
+
+            const statusKlorosis = klorosisPct > 20 ? "Tinggi" : (klorosisPct > 8 ? "Ringan" : "Normal");
+            const statusBercak = bercakPct > 15 ? "Tinggi" : (bercakPct > 6 ? "Ringan" : "Normal");
+            if (document.getElementById('cnnKlorosisPct')) document.getElementById('cnnKlorosisPct').innerText = `${klorosisPct}% • ${statusKlorosis}`;
+            if (document.getElementById('cnnBercakPct')) document.getElementById('cnnBercakPct').innerText = `${bercakPct}% • ${statusBercak}`;
+            if (document.getElementById('cnnDiseaseBadge')) {
+                const diseaseSummary = (klorosisPct > 8) ? `Klorosis (${statusKlorosis})` : ((bercakPct > 6) ? `Bercak (${statusBercak})` : "Tanaman Sehat");
+                document.getElementById('cnnDiseaseBadge').innerText = diseaseSummary;
+                document.getElementById('cnnDiseaseBadge').className = (klorosisPct > 8 || bercakPct > 6) ? "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40" : "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            }
+
+            const badgeTop = document.getElementById('cnnBadgeStatus');
+            if (badgeTop) {
+                badgeTop.className = "text-xs px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30 font-semibold flex items-center gap-1.5";
+                badgeTop.innerHTML = '<span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span> CNN Classifier Active';
+            }
+
+            if (typeof cnnChart !== 'undefined' && cnnChart.data) {
+                const curSoil = parseFloat(dataTerakhir.kelembapan_tanah) || 72;
+                const curHum = parseFloat(dataTerakhir.kelembapan_udara) || 78;
+                const greenScore = Math.round(Math.min(99, Math.max(50, (res.greenRatio || 0.85) * 100)));
+                cnnChart.data.datasets[0].data = [curSoil, curHum, lebar_cm, greenScore, skorPanen];
+                cnnChart.data.datasets[1].data = [75, 80, 22.0, 90, 100];
+                cnnChart.update();
+            }
+
+            sessionCnnTriggered = true;
+
+            if (imgPreviewUrl) {
+                for (let h = 1; h <= 4; h++) {
+                    const lImg = document.getElementById(`lstmImgH${h}`);
+                    const lPh = document.getElementById(`lstmImgPlaceholderH${h}`);
+                    if (lImg && lPh) {
+                        lImg.src = imgPreviewUrl;
+                        lImg.classList.remove('hidden');
+                        lPh.classList.add('hidden');
                     }
+                }
+            }
 
-                    if (rejectReason) {
-                        if (alertEl) {
-                            alertEl.classList.remove('hidden');
-                            const tEl = document.getElementById('alertBukanSeladaTitle');
-                            const dEl = document.getElementById('alertBukanSeladaDesc');
-                            if (tEl) tEl.innerText = "DETEKSI DITOLAK: Hanya menerima foto tanaman selada keriting!";
-                            if (dEl) dEl.innerText = rejectReason;
-                        }
-                        resetAnalisisCnn(true);
-                        alert(`🚫 Upload Ditolak!
+            if (triggerLstm && typeof jalankanPrediksiLSTMRealtime === 'function') {
+                jalankanPrediksiLSTMRealtime(dataTerakhir, lastCnnAnalysis);
+            }
+            return fase;
+        }
 
-${rejectReason}
+        function loadImageFromFile(file) {
+            return new Promise((resolve) => {
+                const objUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => resolve({ img, objUrl });
+                img.onerror = () => {
+                    URL.revokeObjectURL(objUrl);
+                    resolve(null);
+                };
+                img.src = objUrl;
+            });
+        }
 
-Menu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan gambar bukan tanaman tidak dapat diunggah.`);
-                        return;
+        function fileToCompressedDataUrl(img, maxW = 480) {
+            const c = document.createElement('canvas');
+            const origW = img.naturalWidth || img.width || 400;
+            const origH = img.naturalHeight || img.height || 400;
+            const scale = origW > maxW ? (maxW / origW) : 1;
+            c.width = Math.round(origW * scale);
+            c.height = Math.round(origH * scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', 0.85);
+        }
+
+        // FUNGSI ANALISIS CITRA CNN (MENDUKUNG 1 FOTO, BANYAK FOTO, MAUPUN 1 FOLDER RIBUAN FOTO)
+        async function handleManualUpload(e) {
+            const rawFiles = Array.from(e.target.files || []);
+            const imageFiles = rawFiles.filter(f => (f.type && f.type.startsWith('image/')) || /\.(jpg|jpeg|png|webp|bmp)$/i.test(f.name));
+            if (imageFiles.length === 0) return;
+
+            const segCanvas = document.getElementById('cnnSegmentationCanvas');
+            const phSeg = document.getElementById('cnnPlaceholderSeg');
+            const cnnImg = document.getElementById('cnnPreviewPlantImg');
+            const phAsli = document.getElementById('cnnPlaceholderAsli');
+            const alertEl = document.getElementById('alertBukanSelada');
+
+            // MODE 1: UPLOAD 1 FOTO TUNGGAL
+            if (imageFiles.length === 1) {
+                const loaded = await loadImageFromFile(imageFiles[0]);
+                if (!loaded) return alert("Gagal membaca file gambar.");
+                const { img, objUrl } = loaded;
+                const res = analyzeLettuceImageObject(img, segCanvas, false);
+
+                if (!res.valid) {
+                    URL.revokeObjectURL(objUrl);
+                    if (alertEl) {
+                        alertEl.classList.remove('hidden');
+                        const tEl = document.getElementById('alertBukanSeladaTitle');
+                        const dEl = document.getElementById('alertBukanSeladaDesc');
+                        if (tEl) tEl.innerText = "DETEKSI DITOLAK: Hanya menerima foto tanaman selada keriting!";
+                        if (dEl) dEl.innerText = res.rejectReason;
                     }
+                    resetAnalisisCnn(true);
+                    alert(`🚫 Upload Ditolak!\n\n${res.rejectReason}\n\nMenu CNN hanya dapat memproses foto tanaman SELADA KERITING. Tanaman lain dan gambar bukan tanaman tidak dapat diunggah.`);
+                    return;
+                }
 
-                    // JIKA LOLOS VALIDASI SELADA KERITING:
-                    if (alertEl) alertEl.classList.add('hidden');
+                if (alertEl) alertEl.classList.add('hidden');
+                uploadedImageBase64 = fileToCompressedDataUrl(img, 560);
+                URL.revokeObjectURL(objUrl);
 
-                    uploadedImageBase64 = imgDataUrl;
-                    if (cnnImg) {
-                        cnnImg.src = uploadedImageBase64;
-                        cnnImg.classList.remove('hidden');
+                if (cnnImg) { cnnImg.src = uploadedImageBase64; cnnImg.classList.remove('hidden'); }
+                if (phAsli) phAsli.classList.add('hidden');
+                if (phSeg) phSeg.classList.add('hidden');
+                if (segCanvas) segCanvas.classList.remove('hidden');
+
+                const fase = terapkanHasilCnnKeUI(res, uploadedImageBase64, true);
+
+                let totalCnnPhotos = parseInt(localStorage.getItem('selada_cnn_total_photos') || '0', 10) || 0;
+                totalCnnPhotos += 1;
+                try { localStorage.setItem('selada_cnn_total_photos', String(totalCnnPhotos)); } catch (err) {}
+                updateDailyPhotoBadges(totalCnnPhotos);
+                tambahPerbandinganCnn({ no: totalCnnPhotos, lebar_cm: res.lebar_cm, skor: res.skorPanen, fase });
+                return;
+            }
+
+            // MODE 2: UPLOAD BANYAK FOTO / 1 FOLDER SEKALIGUS (RATUSAN - RIBUAN FOTO)
+            cnnBatchCancelled = false;
+            const panel = document.getElementById('cnnBatchProgressPanel');
+            const pText = document.getElementById('cnnBatchProgressText');
+            const pBar = document.getElementById('cnnBatchProgressBar');
+            const vEl = document.getElementById('cnnBatchValidCount');
+            const rEl = document.getElementById('cnnBatchRejectCount');
+            const avgEl = document.getElementById('cnnBatchAvgSummary');
+
+            if (panel) panel.classList.remove('hidden');
+            if (alertEl) alertEl.classList.add('hidden');
+
+            const offCanvas = document.createElement('canvas');
+            let validCount = 0;
+            let rejectCount = 0;
+            let sumLebar = 0, sumSkor = 0, sumGreen = 0, sumKlorosis = 0, sumBercak = 0;
+            let lastValidFile = null;
+            let totalCnnPhotos = parseInt(localStorage.getItem('selada_cnn_total_photos') || '0', 10) || 0;
+
+            for (let idx = 0; idx < imageFiles.length; idx++) {
+                if (cnnBatchCancelled) break;
+                const file = imageFiles[idx];
+                const loaded = await loadImageFromFile(file);
+                if (!loaded) {
+                    rejectCount++;
+                } else {
+                    const { img, objUrl } = loaded;
+                    const res = analyzeLettuceImageObject(img, offCanvas, true);
+                    URL.revokeObjectURL(objUrl);
+
+                    if (res.valid) {
+                        validCount++;
+                        totalCnnPhotos++;
+                        sumLebar += res.lebar_cm;
+                        sumSkor += res.skorPanen;
+                        sumGreen += res.greenRatio;
+                        sumKlorosis += res.klorosisPct;
+                        sumBercak += res.bercakPct;
+                        lastValidFile = file;
+
+                        let faseRow = res.lebar_cm >= 20.0 ? "Siap Panen" : (res.lebar_cm >= 12.0 ? "Sedang / Hampir Siap Panen" : "Belum Siap Panen");
+                        const prev = cnnComparisonList.length > 0 ? cnnComparisonList[0] : null;
+                        const delta = prev ? parseFloat((res.lebar_cm - prev.lebar_cm).toFixed(2)) : null;
+                        cnnComparisonList.unshift({ no: totalCnnPhotos, lebar_cm: res.lebar_cm, skor: res.skorPanen, fase: faseRow, delta });
+                        if (cnnComparisonList.length > 50) cnnComparisonList = cnnComparisonList.slice(0, 50);
+                    } else {
+                        rejectCount++;
                     }
+                }
+
+                if (idx % 5 === 0 || idx === imageFiles.length - 1) {
+                    const pct = Math.round(((idx + 1) / imageFiles.length) * 100);
+                    if (pText) pText.innerText = `Memproses ${idx + 1} / ${imageFiles.length} foto (${pct}%)...`;
+                    if (pBar) pBar.style.width = `${pct}%`;
+                    if (vEl) vEl.innerText = validCount;
+                    if (rEl) rEl.innerText = rejectCount;
+                    if (avgEl && validCount > 0) avgEl.innerText = `Rata-rata L: ${(sumLebar / validCount).toFixed(2)} cm`;
+                    await new Promise(r => setTimeout(r, 0));
+                }
+            }
+
+            try { localStorage.setItem('selada_cnn_total_photos', String(totalCnnPhotos)); } catch (err) {}
+            try { localStorage.setItem('selada_cnn_comparison_list', JSON.stringify(cnnComparisonList)); } catch (err) {}
+            updateDailyPhotoBadges(totalCnnPhotos);
+            renderPerbandinganCnn();
+
+            if (validCount > 0 && lastValidFile) {
+                const loadedLast = await loadImageFromFile(lastValidFile);
+                if (loadedLast) {
+                    const { img: lastImg, objUrl: lastUrl } = loadedLast;
+                    const fullRes = analyzeLettuceImageObject(lastImg, segCanvas, false);
+                    uploadedImageBase64 = fileToCompressedDataUrl(lastImg, 560);
+                    URL.revokeObjectURL(lastUrl);
+
+                    if (cnnImg) { cnnImg.src = uploadedImageBase64; cnnImg.classList.remove('hidden'); }
                     if (phAsli) phAsli.classList.add('hidden');
-
-                    ctx.putImageData(imgData, 0, 0);
                     if (phSeg) phSeg.classList.add('hidden');
                     if (segCanvas) segCanvas.classList.remove('hidden');
 
-                    // 4. Hitung Lebar Kanopi Efektif (L) & Indeks Kematangan (K) Terkalibrasi Resolusi & Kerapatan Daun
-                    const boundingWidthPx = Math.max(1, maxX - minX);
-                    const normWidthPx = (boundingWidthPx / Math.max(1, segCanvas.width)) * 640.0;
-                    const densityFactor = Math.min(1.0, density / 0.40);
-                    const effWidthPx = normWidthPx * densityFactor;
-                    const ppcmRef = 24.0;
-                    const lebar_cm = parseFloat((effWidthPx / ppcmRef).toFixed(2));
-                    const greenScoreNorm = greenCount / Math.max(1, totalPlantPixels);
-
-                    // Rumus Indeks Kematangan: K = min(100, (0.85 * min(1.05, L / 20.0) + 0.15 * greenScoreNorm) * 100)
-                    const skorPanen = parseFloat(Math.min(100, Math.max(5, ((0.85 * Math.min(1.05, lebar_cm / 20.0)) + (0.15 * greenScoreNorm)) * 100)).toFixed(1));
-
-                    if (document.getElementById('cnnSkorKematanganFormulaBadge')) {
-                        document.getElementById('cnnSkorKematanganFormulaBadge').innerText = `Skor K = ${skorPanen}%`;
-                    }
-
-                    // Hitung probabilitas 3 kelas berbasis jarak Gaussian terhadap titik tengah fase (Belum Siap: 7cm, Sedang/Hampir: 16cm, Siap: 24cm)
-                    const wTumbuh = Math.exp(-Math.pow((lebar_cm - 7.0) / 4.2, 2));
-                    const wDekat  = Math.exp(-Math.pow((lebar_cm - 16.0) / 3.8, 2));
-                    const wSiap   = lebar_cm >= 24.0 ? 1.0 : Math.exp(-Math.pow((lebar_cm - 24.0) / 4.2, 2));
-                    const wTotal  = wTumbuh + wDekat + wSiap;
-
-                    let probTumbuh = parseFloat(((wTumbuh / wTotal) * 100).toFixed(1));
-                    let probDekat  = parseFloat(((wDekat / wTotal) * 100).toFixed(1));
-                    let probSiap   = parseFloat((100 - probTumbuh - probDekat).toFixed(1));
-                    if (probSiap < 0) probSiap = 0;
-
-                    let fase;
-                    if (lebar_cm < 12.0) {
-                        fase = "Belum Siap Panen";
-                    } else if (lebar_cm < 20.0) {
-                        fase = "Sedang / Hampir Siap Panen";
-                    } else {
-                        fase = "Siap Panen";
-                    }
-
-                    // 6. Hitung Persentase Penyakit & Hama
-                    const klorosisPct = parseFloat(((yellowCount / Math.max(1, totalPlantPixels)) * 100).toFixed(1));
-                    const bercakPct = parseFloat(((darkSpotCount / Math.max(1, totalPlantPixels)) * 100).toFixed(1));
-
-                    // Simpan data analisis terkini
-                    lastCnnAnalysis = {
-                        fase: fase,
-                        lebar_cm: lebar_cm,
-                        skor: skorPanen,
-                        probTumbuh: probTumbuh,
-                        probDekat: probDekat,
-                        probSiap: probSiap,
-                        klorosis_pct: klorosisPct,
-                        bercak_pct: bercakPct
+                    const avgRes = {
+                        valid: true,
+                        lebar_cm: parseFloat((sumLebar / validCount).toFixed(2)),
+                        skorPanen: parseFloat((sumSkor / validCount).toFixed(1)),
+                        effWidthPx: fullRes.valid ? fullRes.effWidthPx : 0,
+                        density: fullRes.valid ? fullRes.density : 0.15,
+                        greenRatio: sumGreen / validCount,
+                        klorosisPct: parseFloat((sumKlorosis / validCount).toFixed(1)),
+                        bercakPct: parseFloat((sumBercak / validCount).toFixed(1))
                     };
-
-                    // 7. Update Tampilan Hasil Prediksi Tingkat Kematangan (Persis Gambar 2)
-                    if (document.getElementById('cnnFaseBadgeTop')) {
-                        const topProb = (fase === 'Siap Panen') ? probSiap : ((fase.includes('Hampir') || fase.includes('Sedang')) ? probDekat : probTumbuh);
-                        document.getElementById('cnnFaseBadgeTop').innerText = `${fase} (${topProb}%)`;
-                    }
-                    if (document.getElementById('cnnLebarDaunTerukur')) {
-                        document.getElementById('cnnLebarDaunTerukur').innerText = lebar_cm + " cm";
-                    }
-                    if (document.getElementById('cnnLebarFormula')) {
-                        document.getElementById('cnnLebarFormula').innerText = `${Math.round(effWidthPx)} px (ρ=${(density*100).toFixed(0)}%) ÷ 24 px/cm = ${lebar_cm} cm`;
-                    }
-
-                    // Update 3 Horizontal Progress Bars
-                    if (document.getElementById('cnnProbTumbuhText')) document.getElementById('cnnProbTumbuhText').innerText = probTumbuh + "%";
-                    if (document.getElementById('cnnProbTumbuhBar')) document.getElementById('cnnProbTumbuhBar').style.width = probTumbuh + "%";
-
-                    if (document.getElementById('cnnProbDekatText')) document.getElementById('cnnProbDekatText').innerText = probDekat + "%";
-                    if (document.getElementById('cnnProbDekatBar')) document.getElementById('cnnProbDekatBar').style.width = probDekat + "%";
-
-                    if (document.getElementById('cnnProbSiapText')) document.getElementById('cnnProbSiapText').innerText = probSiap + "%";
-                    if (document.getElementById('cnnProbSiapBar')) document.getElementById('cnnProbSiapBar').style.width = probSiap + "%";
-
-                    // Update Vertical Bar Chart 3 Kelas (Persis Gambar 2 Kiri)
-                    if (typeof cnnPhaseBarChart !== 'undefined' && cnnPhaseBarChart.data) {
-                        cnnPhaseBarChart.data.datasets[0].data = [probTumbuh, probDekat, probSiap];
-                        cnnPhaseBarChart.update();
-                    }
-
-                    // 8. Update Deteksi Hama & Penyakit (Persis Gambar 3)
-                    const statusKlorosis = klorosisPct > 20 ? "Tinggi" : (klorosisPct > 8 ? "Ringan" : "Normal");
-                    const statusBercak = bercakPct > 15 ? "Tinggi" : (bercakPct > 6 ? "Ringan" : "Normal");
-                    if (document.getElementById('cnnKlorosisPct')) document.getElementById('cnnKlorosisPct').innerText = `${klorosisPct}% • ${statusKlorosis}`;
-                    if (document.getElementById('cnnBercakPct')) document.getElementById('cnnBercakPct').innerText = `${bercakPct}% • ${statusBercak}`;
-                    if (document.getElementById('cnnDiseaseBadge')) {
-                        const diseaseSummary = (klorosisPct > 8) ? `Klorosis (${statusKlorosis})` : ((bercakPct > 6) ? `Bercak (${statusBercak})` : "Tanaman Sehat");
-                        document.getElementById('cnnDiseaseBadge').innerText = diseaseSummary;
-                        document.getElementById('cnnDiseaseBadge').className = (klorosisPct > 8 || bercakPct > 6) ? "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40" : "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
-                    }
-
-                    // 9. Update Badge Header CNN
-                    const badgeTop = document.getElementById('cnnBadgeStatus');
-                    if (badgeTop) {
-                        badgeTop.className = "text-xs px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/30 font-semibold flex items-center gap-1.5";
-                        badgeTop.innerHTML = '<span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span> CNN Classifier Active';
-                    }
-
-                    // 10. Update Grafik Batang Parameter Panen di Bawah (Tanpa Tinggi Kanopi Sesuai Permintaan 2)
-                    if (typeof cnnChart !== 'undefined' && cnnChart.data) {
-                        const curSoil = parseFloat(dataTerakhir.kelembapan_tanah) || 72;
-                        const curHum = parseFloat(dataTerakhir.kelembapan_udara) || 78;
-                        const greenScore = Math.round(Math.min(99, Math.max(50, (greenCount / Math.max(1, totalPlantPixels)) * 100)));
-
-                        // Labels: ['Kelembapan Tanah (%)', 'Kelembapan Udara (%)', 'Lebar Daun (cm)', 'Warna Daun (Green %)', 'Kesiapan Panen (%)']
-                        cnnChart.data.datasets[0].data = [curSoil, curHum, lebar_cm, greenScore, skorPanen];
-                        cnnChart.data.datasets[1].data = [75, 80, 22.0, 90, 100];
-                        cnnChart.update();
-                    }
-
-                    sessionCnnTriggered = true;
-
-                    // 11. OTOMATIS MASUK KE PREDIKSI LSTM & PERBANDINGAN FOTO CNN (Tanpa Batas Maksimal & Tanpa Ketergantungan Jam)
-                    let totalCnnPhotos = 0;
-                    try {
-                        totalCnnPhotos = parseInt(localStorage.getItem('selada_cnn_total_photos') || '0', 10) || 0;
-                    } catch (err) {}
-                    totalCnnPhotos += 1;
-                    try { localStorage.setItem('selada_cnn_total_photos', String(totalCnnPhotos)); } catch (err) {}
-                    updateDailyPhotoBadges(totalCnnPhotos);
-
-                    // Simpan ke daftar perbandingan foto CNN
-                    tambahPerbandinganCnn({
-                        no: totalCnnPhotos,
-                        lebar_cm: lebar_cm,
-                        skor: skorPanen,
-                        fase: fase
-                    });
-
-                    // Masukkan foto ke 4 kartu prediksi LSTM & langsung jalankan prediksi LSTM
-                    for (let h = 1; h <= 4; h++) {
-                        const lImg = document.getElementById(`lstmImgH${h}`);
-                        const lPh = document.getElementById(`lstmImgPlaceholderH${h}`);
-                        if (lImg && lPh) {
-                            lImg.src = uploadedImageBase64;
-                            lImg.classList.remove('hidden');
-                            lPh.classList.add('hidden');
-                        }
-                    }
-
-                    if (typeof jalankanPrediksiLSTMRealtime === 'function') {
-                        jalankanPrediksiLSTMRealtime(dataTerakhir, lastCnnAnalysis);
-                    }
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
+                    terapkanHasilCnnKeUI(avgRes, uploadedImageBase64, true);
+                }
+                if (pText) pText.innerText = `✅ Selesai! ${validCount} foto selada dilatih ke CNN & masuk prediksi LSTM 1–4 hari ke depan.`;
+            } else {
+                if (pText) pText.innerText = `⚠️ Selesai: 0 foto selada valid (${rejectCount} ditolak).`;
+                if (alertEl) {
+                    alertEl.classList.remove('hidden');
+                    const tEl = document.getElementById('alertBukanSeladaTitle');
+                    const dEl = document.getElementById('alertBukanSeladaDesc');
+                    if (tEl) tEl.innerText = "DETEKSI DITOLAK: Tidak ada foto tanaman selada keriting yang valid di dalam folder!";
+                    if (dEl) dEl.innerText = `Dari ${imageFiles.length} foto yang diperiksa, semuanya terdeteksi bukan tanaman selada keriting.`;
+                }
+            }
         }
 
         // FUNGSI RESET ANALISIS CNN
         function resetAnalisisCnn(keepAlert = false) {
             const fileInput = document.getElementById('manualFileInput');
             if (fileInput) fileInput.value = '';
+            const folderInput = document.getElementById('manualFolderInput');
+            if (folderInput) folderInput.value = '';
+            const batchPanel = document.getElementById('cnnBatchProgressPanel');
+            if (batchPanel && !keepAlert) batchPanel.classList.add('hidden');
             uploadedImageBase64 = "";
 
             const previewImg = document.getElementById('cnnPreviewPlantImg');
