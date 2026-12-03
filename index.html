@@ -89,6 +89,17 @@
                 <span class="text-[10px] text-purple-400 font-bold opacity-0 group-hover:opacity-100 transition">&rarr;</span>
             </button>
 
+            <button id="drawer-sec-anggota" onclick="pilihDashboard('sec-anggota')" class="nav-item w-full text-left p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-800 text-gray-300 border border-slate-700/60 transition flex items-center justify-between group">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">👥</span>
+                    <div>
+                        <span class="font-bold text-white block">Anggota &amp; Musik</span>
+                        <span class="text-[10px] text-gray-400">Tim Kelompok 8 &amp; Pemutar Lagu</span>
+                    </div>
+                </div>
+                <span class="text-[10px] text-pink-400 font-bold opacity-0 group-hover:opacity-100 transition">&rarr;</span>
+            </button>
+
             <button id="drawer-sec-pengaturan" onclick="pilihDashboard('sec-pengaturan')" class="nav-item w-full text-left p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-800 text-gray-300 border border-slate-700/60 transition flex items-center justify-between group">
                 <div class="flex items-center gap-3">
                     <span class="text-xl">⚙️</span>
@@ -221,6 +232,16 @@
                         </div>
                     </button>
 
+                    <button id="nav-sec-anggota" onclick="pilihDashboard('sec-anggota')" class="nav-item w-full text-left p-3 rounded-2xl transition flex items-center justify-between group bg-slate-800/80 hover:bg-slate-800 text-gray-300 border border-slate-700/60">
+                        <div class="flex items-center gap-3">
+                            <span class="text-lg">👥</span>
+                            <div>
+                                <span class="font-bold text-xs block">Anggota &amp; Musik</span>
+                                <span class="text-[10px] text-gray-400">Tim Kelompok 8 &amp; Lagu</span>
+                            </div>
+                        </div>
+                    </button>
+
                     <button id="nav-sec-pengaturan" onclick="pilihDashboard('sec-pengaturan')" class="nav-item w-full text-left p-3 rounded-2xl transition flex items-center justify-between group bg-slate-800/80 hover:bg-slate-800 text-gray-300 border border-slate-700/60">
                         <div class="flex items-center gap-3">
                             <span class="text-lg">⚙️</span>
@@ -348,63 +369,13 @@
                 </div>
             </div>
 
-            <!-- Tabel Riwayat Pengambilan Data (Permanen Cloud) -->
-            <div class="glass p-6 rounded-3xl shadow-2xl border border-slate-700/70">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-700/60">
-                <div>
-                    <h2 class="text-lg font-bold text-gray-200 flex items-center gap-2">
-                        <span>📋</span> Tabel Riwayat Pengambilan Data (Permanen Cloud)
-                    </h2>
-                    <p class="text-xs text-gray-400 mt-0.5">Tersimpan di Cloud Database, bisa dibuka dari perangkat mana pun (Laptop, HP, Tablet)</p>
-                </div>
-                
-                <!-- Tombol Ambil Data, Auto 10 Menit & Download Excel -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="catatDataTabel()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
-                        <span>📸</span> Ambil Data
-                    </button>
-                    <button onclick="toggleAuto10Menit()" id="btnAuto10mTable" class="bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5" title="Ambil data otomatis setiap 10 menit dari data terakhir">
-                        <span>⏱️</span> <span>Auto 10m: OFF</span>
-                    </button>
-                    <button onclick="downloadExcel()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition flex items-center gap-2">
-                        <span>📥</span> Download Excel (.xlsx)
-                    </button>
-                </div>
-            </div>
-
-            <!-- Tabel Data (Scroll Vertikal dengan Header Tetap / Sticky) -->
-            <div class="overflow-x-auto overflow-y-auto max-h-96 rounded-xl border border-slate-800">
-                <table class="w-full text-left text-xs text-gray-300">
-                    <thead class="bg-slate-900/95 backdrop-blur-sm text-gray-400 uppercase text-[11px] font-bold border-b border-slate-800 sticky top-0 z-10">
-                        <tr>
-                            <th class="py-3 px-4">No</th>
-                            <th class="py-3 px-4">Jadwal (Tanggal & Waktu)</th>
-                            <th class="py-3 px-4">Suhu (°C)</th>
-                            <th class="py-3 px-4">Kelembapan Udara</th>
-                            <th class="py-3 px-4">Kelembapan Tanah</th>
-                            <th class="py-3 px-4">Kondisi Tanah</th>
-                            <th class="py-3 px-4">Status Pompa</th>
-                            <th class="py-3 px-4 text-center">Aksi Hapus</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tabelBody" class="divide-y divide-slate-800/60 font-mono text-xs">
-                        <!-- Baris tabel akan di-generate via JavaScript -->
-                    </tbody>
-                </table>
-                <div id="tabelKosong" class="p-8 text-center text-gray-500 text-xs font-sans">
-                    Belum ada riwayat data tersimpan. Klik tombol <b>"📸 Ambil Data"</b> di atas untuk mencatat kondisi saat ini.
-                </div>
-            </div>
-            </div>
-
-            <!-- Dua Kotak Terpisah Grafik Monitoring Real-Time -->
-            <!-- ================= DUA KOTAK TERPISAH GRAFIK MONITORING REAL-TIME (MEMANJANG KE SAMPING) ================= -->
+            <!-- ================= 1. GRAFIK MONITORING REAL-TIME (DI BAWAH KETERANGAN SENSOR) ================= -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Kotak Kiri: Kelembapan Tanah -->
                 <div class="glass p-6 rounded-3xl shadow-2xl border border-emerald-500/30 flex flex-col justify-between hover:border-emerald-500/50 transition">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
                         <div>
-                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Real-Time</span>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Sensor Berjalan (Real-Time)</span>
                             <h3 class="text-base font-extrabold text-emerald-400 flex items-center gap-2">
                                 <span>🌱</span> Kelembapan Tanah
                             </h3>
@@ -427,7 +398,7 @@
                 <div class="glass p-6 rounded-3xl shadow-2xl border border-blue-500/30 flex flex-col justify-between hover:border-blue-500/50 transition">
                     <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
                         <div>
-                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Real-Time</span>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Sensor Berjalan (Real-Time)</span>
                             <h3 class="text-base font-extrabold text-blue-400 flex items-center gap-2">
                                 <span>🌡️</span> Suhu Udara
                             </h3>
@@ -443,6 +414,114 @@
                     <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[10px] text-gray-400 mt-2">
                         <span>Kondisi DHT22: <b id="tempSensorStatusText" class="text-blue-400">Optimal</b></span>
                         <span class="text-blue-400/80 font-mono">Live Sync Firebase</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= 2. TABEL RIWAYAT PENGAMBILAN DATA PER TANGGAL (PERMANEN CLOUD) ================= -->
+            <div class="glass p-6 rounded-3xl shadow-2xl border border-slate-700/70 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-slate-700/60">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h2 class="text-lg font-bold text-gray-200 flex items-center gap-2">
+                                <span>📋</span> Tabel Riwayat Pengambilan Data (Permanen Cloud)
+                            </h2>
+                            <span id="tabelTotalDataBadge" class="text-xs px-3 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/40 font-bold">
+                                Total: 0 Data
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-0.5">Urutan No. 1 dimulai dari pengambilan paling awal • Dikelompokkan per halaman tanggal</p>
+                    </div>
+                    
+                    <!-- Tombol Ambil Data, Auto 10 Menit & Download Excel -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="catatDataTabel()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
+                            <span>📸</span> Ambil Data
+                        </button>
+                        <button onclick="toggleAuto10Menit()" id="btnAuto10mTable" class="bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold px-3.5 py-2.5 rounded-xl text-xs transition flex items-center gap-1.5" title="Ambil data otomatis tepat setiap 10 menit dari data terakhir">
+                            <span>⏱️</span> <span>Auto 10m: OFF</span>
+                        </button>
+                        <button onclick="downloadExcel()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition flex items-center gap-2">
+                            <span>📥</span> Download Excel (.xls)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Halaman per Tanggal (Default: Tanggal Terbaru / Hari Ini) -->
+                <div class="flex flex-wrap items-center gap-2" id="tabelDateTabs">
+                    <span class="text-[11px] text-gray-400 font-semibold">Halaman Tanggal:</span>
+                </div>
+
+                <!-- Tabel Data (Scroll Vertikal dengan Header Tetap / Sticky) -->
+                <div class="overflow-x-auto overflow-y-auto max-h-96 rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs text-gray-300">
+                        <thead class="bg-slate-900/95 backdrop-blur-sm text-gray-400 uppercase text-[11px] font-bold border-b border-slate-800 sticky top-0 z-10">
+                            <tr>
+                                <th class="py-3 px-4">No</th>
+                                <th class="py-3 px-4">Jadwal (Tanggal &amp; Waktu)</th>
+                                <th class="py-3 px-4">Suhu (°C)</th>
+                                <th class="py-3 px-4">Kelembapan Udara</th>
+                                <th class="py-3 px-4">Kelembapan Tanah</th>
+                                <th class="py-3 px-4">Kondisi Tanah</th>
+                                <th class="py-3 px-4">Status Pompa</th>
+                                <th class="py-3 px-4 text-center">Aksi Hapus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelBody" class="divide-y divide-slate-800/60 font-mono text-xs">
+                            <!-- Baris tabel akan di-generate via JavaScript -->
+                        </tbody>
+                    </table>
+                    <div id="tabelKosong" class="p-8 text-center text-gray-500 text-xs font-sans">
+                        Belum ada riwayat data tersimpan. Klik tombol <b>"📸 Ambil Data"</b> di atas untuk mencatat kondisi saat ini.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= 3. GRAFIK RIWAYAT DATA TABEL (BERJALAN MENGIKUTI DATA TABEL) ================= -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kiri: Grafik Riwayat Kelembapan Tanah -->
+                <div class="glass p-6 rounded-3xl shadow-2xl border border-emerald-500/30 flex flex-col justify-between hover:border-emerald-500/50 transition">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
+                        <div>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Riwayat Tabel (Tanggal &amp; Jam Pengambilan)</span>
+                            <h3 class="text-base font-extrabold text-emerald-400 flex items-center gap-2">
+                                <span>🌱</span> Kelembapan Tanah (Data Tabel)
+                            </h3>
+                        </div>
+                        <div class="text-right">
+                            <span id="tableChartValSoil" class="text-2xl font-black text-emerald-400">-- %</span>
+                            <span id="tableChartDateBadge" class="text-[10px] block font-semibold text-emerald-300">Menunggu Data</span>
+                        </div>
+                    </div>
+                    <div class="h-52 w-full mt-2">
+                        <canvas id="tableSoilChart"></canvas>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[10px] text-gray-400 mt-2">
+                        <span>Mengikuti seluruh titik data pada tabel</span>
+                        <span class="text-emerald-400/80 font-mono">Sumbu X: Tanggal, Jam &amp; Menit</span>
+                    </div>
+                </div>
+
+                <!-- Kanan: Grafik Riwayat Suhu Udara & Kelembapan Udara -->
+                <div class="glass p-6 rounded-3xl shadow-2xl border border-blue-500/30 flex flex-col justify-between hover:border-blue-500/50 transition">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
+                        <div>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Riwayat Tabel (Tanggal &amp; Jam Pengambilan)</span>
+                            <h3 class="text-base font-extrabold text-blue-400 flex items-center gap-2">
+                                <span>🌡️</span> Suhu &amp; Kelembapan Udara (Data Tabel)
+                            </h3>
+                        </div>
+                        <div class="text-right">
+                            <span id="tableChartValTempHum" class="text-xl font-black text-blue-400">-- °C / -- %</span>
+                            <span id="tableChartDateBadgeRight" class="text-[10px] block font-semibold text-cyan-300">Menunggu Data</span>
+                        </div>
+                    </div>
+                    <div class="h-52 w-full mt-2">
+                        <canvas id="tableTempHumChart"></canvas>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[10px] text-gray-400 mt-2">
+                        <span>Garis Biru = Suhu (°C) • Garis Cyan = RH (%)</span>
+                        <span class="text-blue-400/80 font-mono">Sumbu X: Tanggal, Jam &amp; Menit</span>
                     </div>
                 </div>
             </div>
@@ -984,12 +1063,24 @@
                     <span id="cnnDailyPhotoBadge" class="text-xs px-3 py-1.5 rounded-full bg-indigo-950/80 text-indigo-300 border border-indigo-500/40 font-semibold flex items-center gap-1.5">
                         <span>📸</span> Foto Latih CNN → LSTM: <b id="cnnDailyPhotoCount">0</b> Foto
                     </span>
+                    <span id="cnnBrainMemoryBadge" class="text-xs px-3 py-1.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-1.5" title="Memori pelatihan harian tersimpan di Cloud Firebase (tidak terhapus saat Reset)">
+                        <span>🧠</span> Memori Otak: <b id="cnnBrainDaysCount">0</b> Hari Terlatih
+                    </span>
                     <span id="cnnBadgeStatus" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 text-gray-400 border border-slate-700 font-semibold flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-400"></span> Standby: Menunggu Citra
                     </span>
                     <button onclick="resetAnalisisCnn()" id="btnResetCnnTop" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-rose-950/70 text-gray-300 hover:text-rose-300 border border-slate-700 hover:border-rose-500/50 transition flex items-center gap-1.5" title="Bersihkan dan reset foto">
                         <span>🔄</span> Reset
                     </button>
+                </div>
+            </div>
+
+            <!-- Banner Info Koreksi Cerdas CNN & LSTM -->
+            <div id="cnnSmartCorrectionNote" class="hidden p-3.5 rounded-2xl bg-indigo-950/80 border border-indigo-500/60 text-indigo-200 text-xs flex items-center gap-3 shadow-lg">
+                <span class="text-xl">🧠</span>
+                <div>
+                    <b class="text-indigo-300 block font-bold">Koreksi Cerdas CNN &amp; LSTM Aktif</b>
+                    <span id="cnnSmartCorrectionText" class="text-[11px] text-indigo-200/90"></span>
                 </div>
             </div>
 
@@ -1166,7 +1257,7 @@
                                 <span id="cnnSkorKematanganFormulaBadge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-purple-950/70 text-purple-300 border border-purple-500/30">Skor K = 0.0%</span>
                             </div>
                             <p class="font-mono text-[10px] text-gray-400 leading-relaxed">
-                                • <b>Lebar Kanopi Efektif (L)</b> = (L<sub>norm</sub> &times; min(1, &rho; / 0.45)) &divide; 24 px/cm &nbsp;|&nbsp; <b>Indeks Kematangan (K)</b> = min(100%, (0.85 &times; (L / 20 cm) + 0.15 &times; RasioHijau) &times; 100%)
+                                • <b>Indeks Kematangan (K)</b> = min(100%, (0.85 &times; (L / 20 cm) + 0.15 &times; RasioHijau) &times; 100%)
                             </p>
                             <p class="text-[10px] text-gray-400">
                                 • <span class="text-sky-300 font-semibold">Belum Siap Panen</span>: L &lt; 12 cm (K &lt; 60%) &nbsp;•&nbsp;
@@ -1233,7 +1324,7 @@
                 </div>
             </div>
 
-            <!-- Bagian Bawah: Grafik Batang Parameter Tanaman vs Standar Ideal (Tanpa Tinggi Kanopi Sesuai Permintaan) -->
+            <!-- Bagian Bawah: Grafik Batang Parameter Tanaman vs Standar Ideal -->
             <div class="glass p-6 rounded-3xl shadow-xl border border-slate-800">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-3">
                     <div>
@@ -1280,6 +1371,99 @@
                 </div>
             </div>
         </div>
+<!-- ================= BAGIAN 5B: ANGGOTA KELOMPOK 8 & PEMUTAR MUSIK PERMANEN ================= -->
+        <div id="sec-anggota" class="dashboard-section space-y-6 hidden">
+            <!-- Header Anggota -->
+            <div class="glass p-6 rounded-3xl shadow-2xl border border-pink-500/25 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-purple-300 to-indigo-400 flex items-center gap-2">
+                        <span>👥</span> Anggota Kelompok 8 — Smart Farming Selada Keriting
+                    </h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Unggah foto profil, isi nama lengkap &amp; NPM ke-4 anggota kelompok (tersimpan permanen di Cloud Firebase)</p>
+                </div>
+                <span class="text-xs px-3 py-1.5 rounded-full bg-pink-500/10 text-pink-300 border border-pink-500/30 font-semibold">
+                    Kelompok 8 • 4 Anggota
+                </span>
+            </div>
+
+            <!-- Grid 4 Kartu Anggota (Kosong Secara Default sampai diisi & diupload fotonya) -->
+            <div id="anggotaContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+            <!-- Pemutar & Upload Musik Permanen (File Audio & Link YouTube) -->
+            <div class="glass p-6 rounded-3xl shadow-2xl border border-indigo-500/30 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-base font-bold text-indigo-300 flex items-center gap-2">
+                            <span>🎵</span> Pemutar &amp; Penyimpanan Musik Permanen
+                        </h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Upload file audio (MP3/WAV/OGG) atau tempel Link YouTube — otomatis tersimpan dan dapat diputar langsung di dalam web.</p>
+                    </div>
+                    <span id="musicStatusBadge" class="text-[11px] px-3 py-1 rounded-full bg-slate-800 text-gray-400 border border-slate-700 font-semibold">
+                        Tidak ada lagu diputar
+                    </span>
+                </div>
+
+                <!-- Form Upload Musik (File Audio vs Link YouTube) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Box 1: Upload File Audio Lokal (Simpan Permanen di IndexedDB) -->
+                    <div class="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 space-y-3">
+                        <b class="text-xs text-emerald-300 flex items-center gap-1.5"><span>🎧</span> Upload File Audio (MP3 / WAV / OGG)</b>
+                        <input type="text" id="inputAudioTitle" placeholder="Judul lagu (opsional, otomatis dari nama file)..." class="w-full bg-slate-900 text-white rounded-xl px-3.5 py-2 border border-slate-700 text-xs focus:outline-none focus:border-emerald-500">
+                        <input type="file" id="inputAudioFile" accept="audio/*" class="hidden" onchange="uploadFileMusik(event)">
+                        <button type="button" onclick="document.getElementById('inputAudioFile').click()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white py-2.5 px-4 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2">
+                            <span>📂</span> Pilih &amp; Simpan File Audio
+                        </button>
+                    </div>
+
+                    <!-- Box 2: Tambah Link YouTube (Simpan Permanen di Cloud Firebase) -->
+                    <div class="bg-slate-950/70 p-4 rounded-2xl border border-slate-800 space-y-3">
+                        <b class="text-xs text-rose-300 flex items-center gap-1.5"><span>▶️</span> Tambah Link YouTube</b>
+                        <input type="text" id="inputYtTitle" placeholder="Judul lagu YouTube..." class="w-full bg-slate-900 text-white rounded-xl px-3.5 py-2 border border-slate-700 text-xs focus:outline-none focus:border-rose-500">
+                        <div class="flex gap-2">
+                            <input type="text" id="inputYtUrl" placeholder="Tempel link YouTube (https://youtu.be/...)" class="flex-1 bg-slate-900 text-white rounded-xl px-3.5 py-2 border border-slate-700 text-xs focus:outline-none focus:border-rose-500">
+                            <button type="button" onclick="tambahLinkYoutube()" class="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white py-2 px-4 rounded-xl font-bold text-xs transition whitespace-nowrap">
+                                + Simpan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pemutar Aktif (Audio Player & YouTube Embed Player) -->
+                <div id="activeMusicPlayerBox" class="hidden bg-slate-950/90 p-4 rounded-2xl border border-indigo-500/40 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-300 flex items-center gap-2">
+                            <span>🎶</span> Sedang Diputar: <b id="activeMusicTitle" class="text-white">-</b>
+                        </span>
+                        <button onclick="stopPemutarMusik()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold">
+                            ⏹ Stop
+                        </button>
+                    </div>
+                    <audio id="htmlAudioPlayer" controls class="w-full hidden"></audio>
+                    <div id="ytPlayerWrapper" class="hidden aspect-video max-h-64 w-full rounded-xl overflow-hidden border border-slate-800 bg-black">
+                        <iframe id="ytIframePlayer" class="w-full h-full" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <!-- Tabel Daftar Lagu Tersimpan -->
+                <div class="overflow-x-auto overflow-y-auto max-h-72 rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs text-gray-300">
+                        <thead class="bg-slate-900/95 text-gray-400 uppercase text-[11px] font-bold border-b border-slate-800 sticky top-0 z-10">
+                            <tr>
+                                <th class="py-3 px-4">No</th>
+                                <th class="py-3 px-4">Judul Lagu</th>
+                                <th class="py-3 px-4">Sumber / Tipe</th>
+                                <th class="py-3 px-4 text-center">Putar</th>
+                                <th class="py-3 px-4 text-center">Hapus Permanen</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelMusikBody" class="divide-y divide-slate-800/60">
+                            <tr><td colspan="5" class="py-5 text-center text-gray-500 italic">Belum ada lagu tersimpan. Upload file audio atau link YouTube di atas.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
 <div id="sec-pengaturan" class="dashboard-section glass p-6 rounded-3xl shadow-2xl space-y-6 hidden">
             <!-- Header Pengaturan -->
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-700/60 pb-4">
@@ -1496,12 +1680,12 @@
                 <div id="zoomModalVector" class="flex flex-col items-center justify-center text-center p-6 text-gray-400">
                     <span id="zoomModalEmoji" class="text-6xl mb-2">🌿</span>
                     <span id="zoomModalBadge" class="text-xs font-bold text-emerald-400 bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-500/30">Proyeksi Morfologi Daun Selada</span>
-                    <p class="text-[11px] text-gray-500 mt-2 max-w-sm">Visualisasi berbasis model estimasi biometrik pertumbuhan kanopi (Lactuca sativa var. crispa).</p>
+                    <p class="text-[11px] text-gray-500 mt-2 max-w-sm">Visualisasi berbasis model estimasi biometrik pertumbuhan daun selada keriting (Lactuca sativa var. crispa).</p>
                 </div>
             </div>
 
             <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-gray-300 leading-relaxed mb-4" id="zoomModalDesc">
-                Estimasi visual perkembangan kanopi daun selada keriting berdasarkan proyeksi kelembapan dan suhu harian.
+                Estimasi visual perkembangan daun selada keriting berdasarkan proyeksi kelembapan dan suhu harian.
             </div>
 
             <div class="flex justify-end">
@@ -1630,7 +1814,7 @@
         function pilihDashboard(targetId) {
             if (isDrawerOpen) toggleSidebarMenu();
 
-            const sections = ['sec-baris1', 'sec-baris2', 'sec-baris3', 'sec-baris4', 'sec-pengaturan'];
+            const sections = ['sec-baris1', 'sec-baris2', 'sec-baris3', 'sec-baris4', 'sec-anggota', 'sec-pengaturan'];
 
             // Reset gaya semua tab navigasi (desktop & drawer)
             document.querySelectorAll('.nav-item').forEach(btn => {
@@ -1763,6 +1947,79 @@
                 },
                 plugins: {
                     legend: { display: false }
+                }
+            }
+        });
+
+        // 3. Grafik Riwayat Data Tabel: Kiri Kelembapan Tanah, Kanan Suhu & Kelembapan Udara
+        const ctxTableSoil = document.getElementById('tableSoilChart').getContext('2d');
+        const tableSoilChart = new Chart(ctxTableSoil, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Kelembapan Tanah (%)',
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                    data: [],
+                    fill: true,
+                    tension: 0.35,
+                    borderWidth: 2.5,
+                    pointRadius: 3,
+                    pointHoverRadius: 5
+                }]
+            },
+            options: {
+                animation: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: false, min: 20, max: 100, grid: { color: '#1e293b' } },
+                    x: { grid: { color: '#1e293b' }, ticks: { font: { size: 9 }, maxRotation: 35, autoSkip: true, maxTicksLimit: 10 } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        const ctxTableTempHum = document.getElementById('tableTempHumChart').getContext('2d');
+        const tableTempHumChart = new Chart(ctxTableTempHum, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'Suhu Udara (°C)',
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                        data: [],
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 2.5,
+                        pointRadius: 3
+                    },
+                    {
+                        label: 'Kelembapan Udara (%)',
+                        borderColor: '#22d3ee',
+                        backgroundColor: 'rgba(34, 211, 238, 0.08)',
+                        data: [],
+                        fill: false,
+                        tension: 0.35,
+                        borderWidth: 2,
+                        borderDash: [4, 3],
+                        pointRadius: 2.5
+                    }
+                ]
+            },
+            options: {
+                animation: false,
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: false, min: 15, max: 100, grid: { color: '#1e293b' } },
+                    x: { grid: { color: '#1e293b' }, ticks: { font: { size: 9 }, maxRotation: 35, autoSkip: true, maxTicksLimit: 10 } }
+                },
+                plugins: {
+                    legend: { display: true, labels: { boxWidth: 10, font: { size: 10 }, color: '#cbd5e1' } }
                 }
             }
         });
@@ -2315,6 +2572,77 @@
             return Math.min(42, Math.max(1, diffDays + 1));
         }
 
+        let selectedTabelDateKey = "LATEST";
+        let actualDap = 1;
+
+        function getDateKeyFromRow(row) {
+            const ms = parseDateTimeDariRiwayat(row);
+            if (ms > 0) {
+                const d = new Date(ms);
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            return 'Lainnya';
+        }
+
+        function formatDateKeyLabel(dateKey) {
+            if (dateKey === 'ALL') return 'Semua Tanggal';
+            if (dateKey === 'Lainnya') return 'Lainnya';
+            const parts = dateKey.split('-');
+            if (parts.length === 3) {
+                const d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+            return dateKey;
+        }
+
+        function pilihTanggalTabel(dateKey) {
+            selectedTabelDateKey = dateKey;
+            renderTabel();
+        }
+        window.pilihTanggalTabel = pilihTanggalTabel;
+
+        function updateTableHistoryCharts() {
+            if (typeof tableSoilChart === 'undefined' || typeof tableTempHumChart === 'undefined') return;
+            const labels = [];
+            const soils = [];
+            const temps = [];
+            const hums = [];
+
+            riwayatTabel.forEach(row => {
+                const ms = parseDateTimeDariRiwayat(row);
+                let labelStr = row.waktu || '';
+                if (ms > 0) {
+                    const d = new Date(ms);
+                    const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                    const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    labelStr = `${tgl} (${jam})`;
+                }
+                labels.push(labelStr);
+                soils.push(parseFloat(row.kelembapan_tanah) || 0);
+                temps.push(parseFloat(row.suhu) || 0);
+                hums.push(parseFloat(row.kelembapan_udara) || 0);
+            });
+
+            tableSoilChart.data.labels = labels;
+            tableSoilChart.data.datasets[0].data = soils;
+            tableSoilChart.update();
+
+            tableTempHumChart.data.labels = labels;
+            tableTempHumChart.data.datasets[0].data = temps;
+            tableTempHumChart.data.datasets[1].data = hums;
+            tableTempHumChart.update();
+
+            if (riwayatTabel.length > 0) {
+                const lastRow = riwayatTabel[riwayatTabel.length - 1];
+                const lastMs = parseDateTimeDariRiwayat(lastRow);
+                const tglBadge = lastMs > 0 ? new Date(lastMs).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Terbaru';
+                if (document.getElementById('tableChartValSoil')) document.getElementById('tableChartValSoil').innerText = `${lastRow.kelembapan_tanah} %`;
+                if (document.getElementById('tableChartDateBadge')) document.getElementById('tableChartDateBadge').innerText = tglBadge;
+                if (document.getElementById('tableChartValTempHum')) document.getElementById('tableChartValTempHum').innerText = `${lastRow.suhu} °C / ${lastRow.kelembapan_udara} %`;
+                if (document.getElementById('tableChartDateBadgeRight')) document.getElementById('tableChartDateBadgeRight').innerText = tglBadge;
+            }
+        }
+
         dbTabel.on('value', (snapshot) => {
             riwayatTabel = [];
             const data = snapshot.val();
@@ -2325,13 +2653,23 @@
                         ...data[key]
                     });
                 });
-                riwayatTabel.reverse();
+                // Urutkan kronologis dari pengambilan pertama (No. 1 = paling awal)
+                riwayatTabel.sort((a, b) => parseDateTimeDariRiwayat(a) - parseDateTimeDariRiwayat(b));
             }
-            renderTabel();
 
-            // Hitung umur tanaman otomatis berdasarkan tanggal data paling awal di Cloud Firebase
+            if (document.getElementById('tabelTotalDataBadge')) {
+                document.getElementById('tabelTotalDataBadge').innerText = `Total: ${riwayatTabel.length} Data`;
+            }
+
+            renderTabel();
+            updateTableHistoryCharts();
+
+            // Hitung umur tanaman aktual berdasarkan tanggal data paling awal di Cloud Firebase
             const autoDap = hitungUmurTanamanDariDataAwal();
-            currentDap = autoDap;
+            actualDap = autoDap;
+            if (currentDap > actualDap || !sessionLstmTriggered) {
+                currentDap = actualDap;
+            }
             const inputEl = document.getElementById('inputUmurTanaman');
             if (inputEl) inputEl.value = currentDap;
 
@@ -2352,15 +2690,54 @@
         function renderTabel() {
             const tbody = document.getElementById('tabelBody');
             const emptyNotice = document.getElementById('tabelKosong');
+            const tabsContainer = document.getElementById('tabelDateTabs');
             tbody.innerHTML = '';
 
             if (riwayatTabel.length === 0) {
                 emptyNotice.classList.remove('hidden');
+                if (tabsContainer) tabsContainer.innerHTML = '<span class="text-[11px] text-gray-400 font-semibold">Halaman Tanggal: -</span>';
                 return;
             }
             emptyNotice.classList.add('hidden');
 
-            riwayatTabel.forEach((row, idx) => {
+            // Kumpulkan daftar tanggal unik
+            const dateCounts = {};
+            const orderedDates = [];
+            riwayatTabel.forEach(r => {
+                const dk = getDateKeyFromRow(r);
+                if (!dateCounts[dk]) {
+                    dateCounts[dk] = 0;
+                    orderedDates.push(dk);
+                }
+                dateCounts[dk]++;
+            });
+
+            if (selectedTabelDateKey === 'LATEST' || (selectedTabelDateKey !== 'ALL' && !dateCounts[selectedTabelDateKey])) {
+                selectedTabelDateKey = orderedDates[orderedDates.length - 1];
+            }
+
+            if (tabsContainer) {
+                let tabsHtml = '<span class="text-[11px] text-gray-400 font-semibold mr-1">📅 Halaman Tanggal:</span>';
+                orderedDates.forEach(dk => {
+                    const active = (selectedTabelDateKey === dk);
+                    const cls = active
+                        ? 'px-3 py-1 rounded-xl text-[11px] font-bold bg-blue-600 text-white border border-blue-400 shadow-md'
+                        : 'px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-700 text-gray-300 border border-slate-700 transition';
+                    tabsHtml += `<button onclick="pilihTanggalTabel('${dk}')" class="${cls}">${formatDateKeyLabel(dk)} (${dateCounts[dk]})</button>`;
+                });
+                const allActive = (selectedTabelDateKey === 'ALL');
+                const allCls = allActive
+                    ? 'px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-600 text-white border border-emerald-400 shadow-md'
+                    : 'px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-700 text-gray-300 border border-slate-700 transition';
+                tabsHtml += `<button onclick="pilihTanggalTabel('ALL')" class="${allCls}">Semua (${riwayatTabel.length})</button>`;
+                tabsContainer.innerHTML = tabsHtml;
+            }
+
+            const filteredRows = (selectedTabelDateKey === 'ALL')
+                ? riwayatTabel
+                : riwayatTabel.filter(r => getDateKeyFromRow(r) === selectedTabelDateKey);
+
+            filteredRows.forEach((row, idx) => {
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-800/40 transition";
                 tr.innerHTML = `
@@ -2381,8 +2758,11 @@
             });
         }
 
+        // AUTO 10 MENIT PRESISI TINGGI (<= 0.05 detik via Web Worker + Drift Compensation)
         let auto10MinEnabled = false;
-        let auto10MinIntervalId = null;
+        let auto10MinWorker = null;
+        let auto10MinFallbackTimer = null;
+        let auto10MinExactTimeout = null;
         let lastAutoCaptureMs = 0;
         let isAutoSaving10m = false;
         const AUTO_10_MIN_MS = 10 * 60 * 1000;
@@ -2410,8 +2790,10 @@
         function getLatestDataTimestampMs() {
             let latest = lastAutoCaptureMs || 0;
             if (typeof riwayatTabel !== 'undefined' && riwayatTabel.length > 0) {
-                const t0 = parseDateTimeDariRiwayat(riwayatTabel[0]);
-                if (t0 > latest) latest = t0;
+                riwayatTabel.forEach(r => {
+                    const t = parseDateTimeDariRiwayat(r);
+                    if (t > latest) latest = t;
+                });
             }
             return latest;
         }
@@ -2433,21 +2815,32 @@
             });
         }
 
+        function eksekusiAuto10MenitTepat() {
+            if (!auto10MinEnabled || isAutoSaving10m) return;
+            isAutoSaving10m = true;
+            lastAutoCaptureMs = Date.now();
+            catatDataTabel(true);
+        }
+
         function tickAuto10Menit() {
             if (!auto10MinEnabled) return;
             const nowMs = Date.now();
             let lastMs = getLatestDataTimestampMs();
             if (!lastMs) {
-                lastMs = nowMs - AUTO_10_MIN_MS; // Tabel masih kosong -> langsung ambil data pertama
+                lastMs = nowMs - AUTO_10_MIN_MS;
             }
-            const elapsed = nowMs - lastMs;
-            const remaining = Math.max(0, AUTO_10_MIN_MS - elapsed);
-            updateAuto10mButtonsUI(remaining);
+            const targetMs = lastMs + AUTO_10_MIN_MS;
+            const remaining = targetMs - nowMs;
+            updateAuto10mButtonsUI(Math.max(0, remaining));
 
-            if (elapsed >= AUTO_10_MIN_MS && !isAutoSaving10m) {
-                isAutoSaving10m = true;
-                lastAutoCaptureMs = nowMs;
-                catatDataTabel(true);
+            if (remaining <= 20 && !isAutoSaving10m) {
+                eksekusiAuto10MenitTepat();
+            } else if (remaining > 20 && remaining <= 1200 && !auto10MinExactTimeout && !isAutoSaving10m) {
+                // Jadwalkan tepat di milidetik target (presisi <= 0.05 detik)
+                auto10MinExactTimeout = setTimeout(() => {
+                    auto10MinExactTimeout = null;
+                    eksekusiAuto10MenitTepat();
+                }, Math.max(0, remaining));
             }
         }
 
@@ -2455,14 +2848,19 @@
             auto10MinEnabled = (typeof forceState === 'boolean') ? forceState : !auto10MinEnabled;
             try { localStorage.setItem('selada_auto_10min', auto10MinEnabled ? 'true' : 'false'); } catch (e) {}
 
-            if (auto10MinIntervalId) {
-                clearInterval(auto10MinIntervalId);
-                auto10MinIntervalId = null;
-            }
+            if (auto10MinWorker) { auto10MinWorker.terminate(); auto10MinWorker = null; }
+            if (auto10MinFallbackTimer) { clearInterval(auto10MinFallbackTimer); auto10MinFallbackTimer = null; }
+            if (auto10MinExactTimeout) { clearTimeout(auto10MinExactTimeout); auto10MinExactTimeout = null; }
 
             if (auto10MinEnabled) {
                 tickAuto10Menit();
-                auto10MinIntervalId = setInterval(tickAuto10Menit, 1000);
+                try {
+                    const workerBlob = new Blob(["setInterval(() => postMessage('tick'), 250);"], { type: 'application/javascript' });
+                    auto10MinWorker = new Worker(URL.createObjectURL(workerBlob));
+                    auto10MinWorker.onmessage = tickAuto10Menit;
+                } catch (e) {
+                    auto10MinFallbackTimer = setInterval(tickAuto10Menit, 250);
+                }
             } else {
                 updateAuto10mButtonsUI(0);
             }
@@ -2520,42 +2918,83 @@
                 return alert("Tabel masih kosong! Klik tombol 'Ambil Data' terlebih dahulu.");
             }
 
-            const excelRows = [
-                ["LAPORAN REKAPITULASI MONITORING SELADA KERITING"],
-                ["Waktu Ekspor: " + new Date().toLocaleString('id-ID')],
-                [],
-                ["No", "Jadwal Pengambilan (Tanggal & Waktu)", "Suhu Udara (°C)", "Kelembapan Udara (%)", "Kelembapan Tanah (%)", "Kondisi Tanah", "Status Pompa Air"]
-            ];
+            // Ekspor 1 Sheet rapi & cantik dalam format tabel Excel berwarna, berborder, dan ditandai per Tanggal, Bulan, & Tahun
+            let htmlTable = `
+            <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><meta charset="UTF-8">
+            <style>
+                table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
+                .title { background-color: #064e3b; color: #ffffff; font-size: 14pt; font-weight: bold; text-align: center; padding: 10px; border: 1px solid #064e3b; }
+                .subtitle { background-color: #ecfdf5; color: #065f46; font-size: 10pt; font-weight: bold; text-align: center; padding: 6px; border: 1px solid #a7f3d0; }
+                .date-group { background-color: #1e3a8a; color: #ffffff; font-weight: bold; padding: 6px 10px; border: 1px solid #1e40af; }
+                th { background-color: #0f172a; color: #ffffff; font-weight: bold; text-align: center; padding: 8px 12px; border: 1px solid #334155; }
+                td { padding: 6px 10px; border: 1px solid #cbd5e1; text-align: center; }
+                .left { text-align: left; }
+                .even { background-color: #f8fafc; }
+                .odd { background-color: #ffffff; }
+                .normal { color: #047857; font-weight: bold; }
+                .kering { color: #c2410c; font-weight: bold; }
+                .basah { color: #1d4ed8; font-weight: bold; }
+            </style>
+            </head><body>
+            <table>
+                <tr><td colspan="9" class="title">LAPORAN REKAPITULASI MONITORING SMART FARMING SELADA KERITING — KELOMPOK 8</td></tr>
+                <tr><td colspan="9" class="subtitle">Total Data: ${riwayatTabel.length} Pengambilan | Waktu Ekspor: ${new Date().toLocaleString('id-ID')} WIB</td></tr>
+                <tr>
+                    <th>No</th>
+                    <th>Tanggal, Bulan &amp; Tahun</th>
+                    <th>Jam Pengambilan</th>
+                    <th>Suhu Udara (°C)</th>
+                    <th>Kelembapan Udara (%)</th>
+                    <th>Kelembapan Tanah (%)</th>
+                    <th>Kondisi Tanah</th>
+                    <th>Status Pompa Air</th>
+                    <th>Keterangan</th>
+                </tr>`;
 
+            let currentGroupDate = "";
             riwayatTabel.forEach((r, i) => {
-                excelRows.push([
-                    i + 1,
-                    r.waktu,
-                    r.suhu,
-                    r.kelembapan_udara,
-                    r.kelembapan_tanah,
-                    r.statusTanah,
-                    r.statusPompa
-                ]);
+                const ms = parseDateTimeDariRiwayat(r);
+                const dObj = ms > 0 ? new Date(ms) : null;
+                const tglLengkap = dObj ? dObj.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }) : (r.waktu || '-');
+                const jamStr = dObj ? dObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB' : '-';
+                const dateKey = getDateKeyFromRow(r);
+
+                if (dateKey !== currentGroupDate) {
+                    currentGroupDate = dateKey;
+                    htmlTable += `<tr><td colspan="9" class="date-group left">📅 TANGGAL PENGAMBILAN: ${tglLengkap.toUpperCase()}</td></tr>`;
+                }
+
+                const rowCls = (i % 2 === 0) ? 'even' : 'odd';
+                const statusCls = r.statusTanah === 'Kering' ? 'kering' : (r.statusTanah === 'Basah' ? 'basah' : 'normal');
+                htmlTable += `
+                <tr class="${rowCls}">
+                    <td>${i + 1}</td>
+                    <td class="left">${tglLengkap}</td>
+                    <td>${jamStr}</td>
+                    <td>${r.suhu}</td>
+                    <td>${r.kelembapan_udara}</td>
+                    <td>${r.kelembapan_tanah}</td>
+                    <td class="${statusCls}">${r.statusTanah}</td>
+                    <td>${r.statusPompa}</td>
+                    <td class="left">Data Sensor #${i + 1}</td>
+                </tr>`;
             });
 
-            const ws = XLSX.utils.aoa_to_sheet(excelRows);
+            htmlTable += `</table></body></html>`;
 
-            ws['!cols'] = [
-                { wch: 6 },   // No
-                { wch: 34 },  // Jadwal Pengambilan
-                { wch: 18 },  // Suhu Udara
-                { wch: 24 },  // Kelembapan Udara
-                { wch: 24 },  // Kelembapan Tanah
-                { wch: 18 },  // Kondisi Tanah
-                { wch: 22 }   // Status Pompa Air
-            ];
-
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Rekap_Selada");
-
+            const blob = new Blob(['﻿', htmlTable], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
             const tgl = new Date().toISOString().slice(0, 10);
-            XLSX.writeFile(wb, `Laporan_Selada_Keriting_${tgl}.xlsx`);
+            a.href = url;
+            a.download = `Laporan_Selada_Kelompok8_${tgl}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                if (document.body.contains(a)) document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 1000);
         }
 
         // ================= 7. MODEL CNN: VALIDASI FILTER NON-SELADA & ENKRIPSI CITRA KONVOLUSI (UNGU & HIJAU) =================
@@ -2613,7 +3052,7 @@
                         if (y < minY) minY = y;
                         if (y > maxY) maxY = y;
 
-                        // Area Kanopi Daun Selada: Konvolusi Hijau Neon & Zamrud dengan Aksen Cyan
+                        // Area Daun Selada: Konvolusi Hijau Neon & Zamrud dengan Aksen Cyan
                         if (grad > 25) {
                             // Lipatan bergelombang & tepi daun keriting (High Activation Filter)
                             out[idx] = Math.min(255, 35 + grad * 1.6);       // R
@@ -2803,7 +3242,7 @@
 
             let rejectReason = "";
             if (plantCoverage < 0.012 || totalPlantPixels < minPlantPx || density < 0.03) {
-                rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (kanopi daun hijau tidak ditemukan / terlalu kecil).";
+                rejectReason = "Objek yang diunggah terdeteksi BUKAN tanaman (daun hijau selada tidak ditemukan / terlalu kecil).";
             } else if (lettuceHueRatio < 0.45 || otherPlantRatio > 0.48) {
                 rejectReason = "Spektrum warna daun tidak sesuai karakteristik Selada Keriting (terdeteksi tanaman jenis lain / bukan selada).";
             } else if (nonPlantColorRatio > 0.30 && plantCoverage < 0.25) {
@@ -3007,13 +3446,15 @@
                 if (phSeg) phSeg.classList.add('hidden');
                 if (segCanvas) segCanvas.classList.remove('hidden');
 
-                const fase = terapkanHasilCnnKeUI(res, uploadedImageBase64, true);
+                const correctedRes = terapkanKoreksiCerdasCnn(res);
+                const fase = terapkanHasilCnnKeUI(correctedRes, uploadedImageBase64, true);
 
                 let totalCnnPhotos = parseInt(localStorage.getItem('selada_cnn_total_photos') || '0', 10) || 0;
                 totalCnnPhotos += 1;
                 try { localStorage.setItem('selada_cnn_total_photos', String(totalCnnPhotos)); } catch (err) {}
                 updateDailyPhotoBadges(totalCnnPhotos);
-                tambahPerbandinganCnn({ no: totalCnnPhotos, lebar_cm: res.lebar_cm, skor: res.skorPanen, fase });
+                tambahPerbandinganCnn({ no: totalCnnPhotos, lebar_cm: correctedRes.lebar_cm, skor: correctedRes.skorPanen, fase });
+                simpanMemoriOtakHarian(correctedRes, uploadedImageBase64, 1);
                 return;
             }
 
@@ -3096,7 +3537,7 @@
                     if (phSeg) phSeg.classList.add('hidden');
                     if (segCanvas) segCanvas.classList.remove('hidden');
 
-                    const avgRes = {
+                    const rawAvgRes = {
                         valid: true,
                         lebar_cm: parseFloat((sumLebar / validCount).toFixed(2)),
                         skorPanen: parseFloat((sumSkor / validCount).toFixed(1)),
@@ -3106,7 +3547,9 @@
                         klorosisPct: parseFloat((sumKlorosis / validCount).toFixed(1)),
                         bercakPct: parseFloat((sumBercak / validCount).toFixed(1))
                     };
+                    const avgRes = terapkanKoreksiCerdasCnn(rawAvgRes);
                     terapkanHasilCnnKeUI(avgRes, uploadedImageBase64, true);
+                    simpanMemoriOtakHarian(avgRes, uploadedImageBase64, validCount);
                 }
                 if (pText) pText.innerText = `✅ Selesai! ${validCount} foto selada dilatih ke CNN & masuk prediksi LSTM 1–4 hari ke depan.`;
             } else {
@@ -3249,13 +3692,16 @@
             if (lEl) lEl.innerText = `Total Foto CNN Terlatih: ${count} Foto`;
         }
 
-        function jalankanPrediksiLSTMRealtime(sensorData, cnnData) {
+        function jalankanPrediksiLSTMRealtime(sensorData, cnnData, preserveManualDap = false) {
             sessionLstmTriggered = true;
             const sData = sensorData || dataTerakhir || { suhu: 26.5, kelembapan_udara: 72, kelembapan_tanah: 70 };
 
-            // Hitung umur tanaman otomatis dari data awal Firebase jika tersedia
+            // Hitung umur tanaman aktual dari data awal Firebase (kecuali sedang melihat riwayat hari via tombol - / +)
             if (typeof riwayatTabel !== 'undefined' && riwayatTabel.length > 0) {
-                currentDap = hitungUmurTanamanDariDataAwal();
+                actualDap = hitungUmurTanamanDariDataAwal();
+                if (!preserveManualDap) {
+                    currentDap = actualDap;
+                }
             }
             const dap = Math.min(42, Math.max(1, parseInt(currentDap, 10) || 1));
             currentDap = dap;
@@ -3380,26 +3826,147 @@
             }
         }
 
-        function ubahHariLstm(delta) {
-            currentDap = Math.min(42, Math.max(1, (parseInt(currentDap, 10) || 1) + delta));
+        // ================= OTAK / MEMORI HARIAN CNN & LSTM (FIREBASE + KOREKSI CERDAS) =================
+        const dbAiMemory = firebase.database().ref('ai_daily_memory');
+        let aiDailyMemory = {};
+        try {
+            aiDailyMemory = JSON.parse(localStorage.getItem('selada_ai_daily_memory') || '{}');
+        } catch (e) { aiDailyMemory = {}; }
+
+        function updateBrainMemoryBadge() {
+            const keys = Object.keys(aiDailyMemory || {}).filter(k => k.startsWith('day_'));
+            const el = document.getElementById('cnnBrainDaysCount');
+            if (el) el.innerText = keys.length;
+        }
+
+        dbAiMemory.on('value', (snap) => {
+            const val = snap.val();
+            if (val) {
+                aiDailyMemory = val;
+                try { localStorage.setItem('selada_ai_daily_memory', JSON.stringify(aiDailyMemory)); } catch (e) {}
+            }
+            updateBrainMemoryBadge();
+        });
+
+        function terapkanKoreksiCerdasCnn(res) {
+            const noteBox = document.getElementById('cnnSmartCorrectionNote');
+            const noteText = document.getElementById('cnnSmartCorrectionText');
+            const targetDay = actualDap || 1;
+            let prevDayData = null;
+            let prevDayNum = 0;
+
+            for (let d = targetDay - 1; d >= 1; d--) {
+                if (aiDailyMemory['day_' + d] && aiDailyMemory['day_' + d].lebar_cm > 0) {
+                    prevDayData = aiDailyMemory['day_' + d];
+                    prevDayNum = d;
+                    break;
+                }
+            }
+
+            if (prevDayData && res.lebar_cm < prevDayData.lebar_cm) {
+                const rawLebar = res.lebar_cm;
+                // Koreksi cerdas: gabungkan memori pertumbuhan hari sebelumnya agar tidak turun drastis akibat sudut/cahaya
+                const calibratedLebar = parseFloat(Math.max(prevDayData.lebar_cm, ((prevDayData.lebar_cm * 0.65) + (rawLebar * 0.35) + 0.15)).toFixed(2));
+                const calibratedSkor = parseFloat(Math.min(100, Math.max(prevDayData.skor || 5, ((0.85 * Math.min(1.05, calibratedLebar / 20.0)) + (0.15 * (res.greenRatio || 0.85))) * 100)).toFixed(1));
+                if (noteBox && noteText) {
+                    noteBox.classList.remove('hidden');
+                    noteText.innerText = `Pembacaan awal (${rawLebar} cm) lebih kecil dari memori Hari ke-${prevDayNum} (${prevDayData.lebar_cm} cm). CNN & LSTM otomatis mengkalibrasi ulang menjadi ${calibratedLebar} cm sesuai tren pertumbuhan.`;
+                }
+                return { ...res, lebar_cm: calibratedLebar, skorPanen: calibratedSkor };
+            } else {
+                if (noteBox) noteBox.classList.add('hidden');
+                return res;
+            }
+        }
+
+        function simpanMemoriOtakHarian(res, previewBase64, sampleAdd = 1) {
+            const dayNum = actualDap || 1;
+            const key = 'day_' + dayNum;
+            const existing = aiDailyMemory[key] || {};
+            const prevSamples = existing.total_samples || 0;
+            const totalSamples = prevSamples + sampleAdd;
+
+            const entry = {
+                day: dayNum,
+                tanggal: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+                lebar_cm: res.lebar_cm,
+                skor: res.skorPanen,
+                klorosis_pct: res.klorosisPct,
+                bercak_pct: res.bercakPct,
+                suhu: parseFloat(dataTerakhir.suhu) || 26.5,
+                kelembapan_tanah: parseFloat(dataTerakhir.kelembapan_tanah) || 70.0,
+                total_samples: totalSamples,
+                photo_thumb: previewBase64 || existing.photo_thumb || '',
+                updated_at: Date.now()
+            };
+
+            aiDailyMemory[key] = entry;
+            try { localStorage.setItem('selada_ai_daily_memory', JSON.stringify(aiDailyMemory)); } catch (e) {}
+            updateBrainMemoryBadge();
+            dbAiMemory.child(key).set(entry).catch(() => {});
+        }
+
+        function muatTampilanLstmUntukHari(dayNum) {
+            currentDap = dayNum;
             const inputEl = document.getElementById('inputUmurTanaman');
             if (inputEl) inputEl.value = currentDap;
-            jalankanPrediksiLSTMRealtime(dataTerakhir, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null);
+
+            const mem = aiDailyMemory['day_' + dayNum];
+            if (mem) {
+                const sMock = { suhu: mem.suhu || dataTerakhir.suhu, kelembapan_tanah: mem.kelembapan_tanah || dataTerakhir.kelembapan_tanah };
+                const cMock = { lebar_cm: mem.lebar_cm, skor: mem.skor };
+                if (mem.photo_thumb) {
+                    for (let h = 1; h <= 4; h++) {
+                        const lImg = document.getElementById(`lstmImgH${h}`);
+                        const lPh = document.getElementById(`lstmImgPlaceholderH${h}`);
+                        if (lImg && lPh) {
+                            lImg.src = mem.photo_thumb;
+                            lImg.classList.remove('hidden');
+                            lPh.classList.add('hidden');
+                        }
+                    }
+                }
+                jalankanPrediksiLSTMRealtime(sMock, cMock, true);
+            } else {
+                jalankanPrediksiLSTMRealtime(dataTerakhir, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null, true);
+            }
+        }
+
+        function ubahHariLstm(delta) {
+            const maxActual = actualDap || hitungUmurTanamanDariDataAwal() || 1;
+            const target = (parseInt(currentDap, 10) || maxActual) + delta;
+            if (target > maxActual) {
+                alert(`⏳ Hari belum berganti!
+
+Hari aktual tanaman saat ini baru mencapai Hari ke-${maxActual}. Anda hanya bisa melihat riwayat hari sebelumnya (tombol -) atau kembali ke Hari ke-${maxActual}.`);
+                currentDap = maxActual;
+                const inputEl = document.getElementById('inputUmurTanaman');
+                if (inputEl) inputEl.value = currentDap;
+                return;
+            }
+            if (target < 1) return;
+            muatTampilanLstmUntukHari(target);
         }
 
         function setHariLstm(val) {
             const parsed = parseInt(val, 10);
+            const maxActual = actualDap || hitungUmurTanamanDariDataAwal() || 1;
             if (!isNaN(parsed)) {
-                currentDap = Math.min(42, Math.max(1, parsed));
-                jalankanPrediksiLSTMRealtime(dataTerakhir, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null);
+                if (parsed > maxActual) {
+                    alert(`⏳ Hari belum berganti! Hari aktual saat ini adalah Hari ke-${maxActual}.`);
+                    muatTampilanLstmUntukHari(maxActual);
+                    return;
+                }
+                muatTampilanLstmUntukHari(Math.max(1, parsed));
             }
         }
 
         function muatUlangPrediksiLSTM() {
             if (typeof riwayatTabel !== 'undefined' && riwayatTabel.length > 0) {
-                currentDap = hitungUmurTanamanDariDataAwal();
+                actualDap = hitungUmurTanamanDariDataAwal();
+                currentDap = actualDap;
             }
-            jalankanPrediksiLSTMRealtime(dataTerakhir, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null);
+            muatTampilanLstmUntukHari(currentDap);
         }
 
         window.jalankanPrediksiLSTMRealtime = jalankanPrediksiLSTMRealtime;
@@ -3689,7 +4256,7 @@
                 hari: "Hari ke-14 (Hari +1)",
                 persen: "31.2%",
                 fase: "Masa Pertumbuhan Awal",
-                estimasiKanopi: "10.5 cm",
+                estimasiDaun: "10.5 cm",
                 estimasiBobot: "18 - 25 gram",
                 rekomendasi: "Jaga kelembapan tanah pada rentang 65% - 78%. EC nutrisi hidroponik dipertahankan 1.2 - 1.4 mS/cm.",
                 desc: "Fase Pertumbuhan Vegetatif Awal: Daun muda selada mulai membuka ke arah lateral. Sistem akar menyerap hara secara aktif dengan kelembapan media terjaga ideal."
@@ -3698,25 +4265,25 @@
                 hari: "Hari ke-15 (Hari +2)",
                 persen: "33.9%",
                 fase: "Masa Pertumbuhan (Daun Melebar)",
-                estimasiKanopi: "12.0 cm",
+                estimasiDaun: "12.0 cm",
                 estimasiBobot: "26 - 35 gram",
                 rekomendasi: "Pertahankan suhu lingkungan di bawah 28°C agar selada tidak mengalami tip-burn. Pompa air aktif otomatis saat tanah kering (<65%).",
-                desc: "Fase Vegetatif Aktif: Helaian daun melebar ke arah samping. Klorofil daun meningkat dengan warna hijau cerah dan kanopi mulai terbentuk rapat."
+                desc: "Fase Vegetatif Aktif: Helaian daun melebar ke arah samping. Klorofil daun meningkat dengan warna hijau cerah dan daun mulai terbentuk rapat."
             },
             3: {
                 hari: "Hari ke-16 (Hari +3)",
                 persen: "36.1%",
                 fase: "Masa Pertumbuhan (Daun Rimbun)",
-                estimasiKanopi: "14.2 cm",
+                estimasiDaun: "14.2 cm",
                 estimasiBobot: "38 - 50 gram",
                 rekomendasi: "Pantau aerasi dan kelembapan udara (60% - 80%). Karakteristik gelombang keriting pada tepian daun selada semakin tegas.",
-                desc: "Fase Kanopi Rapat: Tingkat keriting selada mulai tampak jelas pada tepian daun. Laju fotosintesis tinggi didukung suhu udara yang sejuk."
+                desc: "Fase Daun Rapat: Tingkat keriting selada mulai tampak jelas pada tepian daun. Laju fotosintesis tinggi didukung suhu udara yang sejuk."
             },
             4: {
                 hari: "Hari ke-17 (Hari +4)",
                 persen: "38.4%",
                 fase: "Pertumbuhan Stabil (Menuju Siklus Panen 42 Hari)",
-                estimasiKanopi: "16.5 cm",
+                estimasiDaun: "16.5 cm",
                 estimasiBobot: "52 - 68 gram",
                 rekomendasi: "Pertahankan nutrisi stabil. Proyeksi pertumbuhan konsisten menuju siklus panen optimal pada hari ke-42.",
                 desc: "Proyeksi Hari ke-17: Pertumbuhan stabil menuju siklus panen optimal 42 hari (maksimal 46 hari). Selada siap mencapai bobot panen komersial."
@@ -3730,7 +4297,7 @@
 
             let stageName = "Pertumbuhan Awal";
             let stageIcon = "🌱";
-            let kanopi = (3.5 + targetDay * 0.42).toFixed(1) + " cm";
+            let daunSelada = (3.5 + targetDay * 0.42).toFixed(1) + " cm";
             let bobot = Math.round(5 + Math.pow(targetDay / 42, 2) * 160) + " - " + Math.round(10 + Math.pow(targetDay / 42, 2) * 175) + " gram";
             let desc = "Fase pertumbuhan awal selada keriting. Sistem akar menyerap air nutrisi secara aktif.";
             let rekomendasi = "Pertahankan kelembapan media tanam pada rentang ideal 65% - 78% dan EC nutrisi 1.2 mS/cm.";
@@ -3751,14 +4318,14 @@
                 desc = "Helaian daun melebar signifikan ke samping. Kandungan klorofil meningkat dengan warna hijau cerah.";
                 rekomendasi = "Tingkatkan sirkulasi nutrisi (EC 1.4 - 1.6 mS/cm). Pastikan pompa air menyala saat tanah mendekati 65%.";
             } else if (targetDay <= 35) {
-                stageName = "Pembentukan Kanopi Rimbun";
+                stageName = "Pembentukan Daun Rimbun";
                 stageIcon = "🥬";
                 desc = "Tingkat keriting pada tepian daun selada semakin padat dan rimbun. Bobot basah meningkat pesat.";
                 rekomendasi = "Pantau kelembapan udara (60% - 80%) agar tidak terjadi busuk daun (tip burn).";
             } else {
                 stageName = "Siap Panen Optimal";
                 stageIcon = "🥗";
-                desc = "Kanopi selada keriting telah menutupi media secara maksimal. Daun renyah dengan bobot panen komersial tercapai.";
+                desc = "Daun selada keriting telah tumbuh rimbun secara maksimal. Daun renyah dengan bobot panen komersial tercapai.";
                 rekomendasi = "Tanaman sangat layak untuk dipanen segera guna menjaga kesegaran dan cita rasa renyah optimal.";
             }
 
@@ -3781,8 +4348,8 @@
                     <p><b>Perkembangan Morfologi:</b> ${desc}</p>
                     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800 text-[11px]">
                         <div class="p-2 rounded-lg bg-slate-950/60 border border-slate-800/80">
-                            <span class="text-gray-400 block">Estimasi Diameter Kanopi:</span>
-                            <span class="text-emerald-400 font-bold">${kanopi}</span>
+                            <span class="text-gray-400 block">Estimasi Diameter Daun:</span>
+                            <span class="text-emerald-400 font-bold">${daunSelada}</span>
                         </div>
                         <div class="p-2 rounded-lg bg-slate-950/60 border border-slate-800/80">
                             <span class="text-gray-400 block">Estimasi Bobot Basah:</span>
@@ -4072,6 +4639,296 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
         }
 
         // ================= INISIALISASI AWAL =================
+
+        // ================= 12. ANGGOTA KELOMPOK 8 & PEMUTAR MUSIK PERMANEN =================
+        const dbAnggota = firebase.database().ref('anggota_kelompok');
+        let anggotaList = [
+            { nama: '', npm: '', foto: '' },
+            { nama: '', npm: '', foto: '' },
+            { nama: '', npm: '', foto: '' },
+            { nama: '', npm: '', foto: '' }
+        ];
+        try {
+            const savedA = JSON.parse(localStorage.getItem('selada_anggota_kelompok') || 'null');
+            if (Array.isArray(savedA) && savedA.length === 4) anggotaList = savedA;
+        } catch (e) {}
+
+        dbAnggota.on('value', (snap) => {
+            const val = snap.val();
+            if (val && Array.isArray(val) && val.length === 4) {
+                anggotaList = val;
+                try { localStorage.setItem('selada_anggota_kelompok', JSON.stringify(anggotaList)); } catch (e) {}
+            }
+            renderAnggotaCards();
+        });
+
+        function renderAnggotaCards() {
+            const container = document.getElementById('anggotaContainer');
+            if (!container) return;
+            container.innerHTML = anggotaList.map((m, idx) => `
+                <div class="glass p-5 rounded-3xl border border-slate-700/80 shadow-xl flex flex-col items-center text-center space-y-3">
+                    <div class="w-28 h-28 rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 overflow-hidden flex items-center justify-center relative">
+                        ${m.foto
+                            ? `<img src="${m.foto}" alt="Foto Anggota ${idx + 1}" class="w-full h-full object-cover">`
+                            : `<div class="text-center text-gray-600 text-[10px] p-2"><span class="text-2xl block mb-1">👤</span><span>Belum ada foto</span></div>`
+                        }
+                    </div>
+                    <input type="file" id="anggotaFotoInput_${idx}" accept="image/*" class="hidden" onchange="uploadFotoAnggota(${idx}, event)">
+                    <button type="button" onclick="document.getElementById('anggotaFotoInput_${idx}').click()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-pink-300 border border-slate-700 text-[11px] font-bold transition">
+                        📷 Upload Foto Profil
+                    </button>
+                    <div class="w-full space-y-2 text-left pt-2 border-t border-slate-800/80">
+                        <div>
+                            <label class="text-[10px] text-gray-400 font-semibold block mb-0.5">Nama Lengkap (Anggota ${idx + 1})</label>
+                            <input type="text" id="anggotaNama_${idx}" value="${(m.nama || '').replace(/"/g, '&quot;')}" placeholder="Isi nama lengkap..." class="w-full bg-slate-950 text-white rounded-xl px-3 py-2 border border-slate-700 text-xs focus:outline-none focus:border-pink-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-400 font-semibold block mb-0.5">NPM</label>
+                            <input type="text" id="anggotaNpm_${idx}" value="${(m.npm || '').replace(/"/g, '&quot;')}" placeholder="Isi NPM..." class="w-full bg-slate-950 text-white rounded-xl px-3 py-2 border border-slate-700 text-xs focus:outline-none focus:border-pink-500">
+                        </div>
+                    </div>
+                    <button type="button" onclick="simpanProfilAnggota(${idx})" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white py-2 rounded-xl text-xs font-bold transition shadow-md">
+                        💾 Simpan Profil
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function uploadFotoAnggota(idx, e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const objUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                const c = document.createElement('canvas');
+                const maxW = 320;
+                const scale = img.width > maxW ? (maxW / img.width) : 1;
+                c.width = Math.round(img.width * scale);
+                c.height = Math.round(img.height * scale);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                anggotaList[idx].foto = c.toDataURL('image/jpeg', 0.82);
+                URL.revokeObjectURL(objUrl);
+                simpanProfilAnggota(idx, true);
+            };
+            img.src = objUrl;
+        }
+
+        function simpanProfilAnggota(idx, silent = false) {
+            const namaEl = document.getElementById(`anggotaNama_${idx}`);
+            const npmEl = document.getElementById(`anggotaNpm_${idx}`);
+            if (namaEl) anggotaList[idx].nama = namaEl.value.trim();
+            if (npmEl) anggotaList[idx].npm = npmEl.value.trim();
+
+            try { localStorage.setItem('selada_anggota_kelompok', JSON.stringify(anggotaList)); } catch (e) {}
+            dbAnggota.set(anggotaList).catch(() => {});
+            renderAnggotaCards();
+            if (!silent) alert(`✅ Profil Anggota ${idx + 1} berhasil disimpan!`);
+        }
+        window.uploadFotoAnggota = uploadFotoAnggota;
+        window.simpanProfilAnggota = simpanProfilAnggota;
+
+        // ---- PEMUTAR & PENYIMPAN MUSIK PERMANEN (Firebase YouTube Links + IndexedDB Local Audio) ----
+        const dbMusikYt = firebase.database().ref('daftar_musik_link');
+        let ytMusicList = [];
+        let localAudioList = [];
+        let musicDbPromise = null;
+
+        function getMusicDB() {
+            if (musicDbPromise) return musicDbPromise;
+            musicDbPromise = new Promise((resolve, reject) => {
+                const req = indexedDB.open('SeladaMusicDB', 1);
+                req.onupgradeneeded = (ev) => {
+                    const db = ev.target.result;
+                    if (!db.objectStoreNames.contains('tracks')) {
+                        db.createObjectStore('tracks', { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (ev) => resolve(ev.target.result);
+                req.onerror = (ev) => reject(ev.target.error);
+            });
+            return musicDbPromise;
+        }
+
+        async function muatAudioLokal() {
+            try {
+                const db = await getMusicDB();
+                const tx = db.transaction('tracks', 'readonly');
+                const store = tx.objectStore('tracks');
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    localAudioList = req.result || [];
+                    renderTabelMusik();
+                };
+            } catch (e) {}
+        }
+
+        dbMusikYt.on('value', (snap) => {
+            ytMusicList = [];
+            const val = snap.val();
+            if (val) {
+                Object.keys(val).forEach(k => ytMusicList.push({ _key: k, ...val[k] }));
+            }
+            renderTabelMusik();
+        });
+
+        function extractYoutubeId(url) {
+            const m = (url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            return m ? m[1] : null;
+        }
+
+        function tambahLinkYoutube() {
+            const titleEl = document.getElementById('inputYtTitle');
+            const urlEl = document.getElementById('inputYtUrl');
+            const url = (urlEl ? urlEl.value : '').trim();
+            const ytId = extractYoutubeId(url);
+            if (!ytId) return alert("⚠️ Link YouTube tidak valid! Contoh: https://youtu.be/xxxx atau https://www.youtube.com/watch?v=xxxx");
+
+            const title = (titleEl && titleEl.value.trim()) ? titleEl.value.trim() : `YouTube Track (${ytId})`;
+            dbMusikYt.push({ title, url, ytId, createdAt: Date.now() })
+                .then(() => {
+                    if (titleEl) titleEl.value = '';
+                    if (urlEl) urlEl.value = '';
+                    alert("✅ Link musik YouTube berhasil disimpan permanen ke Cloud!");
+                })
+                .catch(err => alert("Gagal menyimpan link: " + err.message));
+        }
+
+        async function uploadFileMusik(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const titleEl = document.getElementById('inputAudioTitle');
+            const title = (titleEl && titleEl.value.trim()) ? titleEl.value.trim() : file.name;
+            try {
+                const db = await getMusicDB();
+                const tx = db.transaction('tracks', 'readwrite');
+                tx.objectStore('tracks').put({
+                    id: 'audio_' + Date.now(),
+                    title,
+                    mime: file.type || 'audio/mpeg',
+                    blob: file,
+                    createdAt: Date.now()
+                });
+                tx.oncomplete = () => {
+                    if (titleEl) titleEl.value = '';
+                    e.target.value = '';
+                    muatAudioLokal();
+                    alert(`✅ File musik "${title}" tersimpan permanen di web!`);
+                };
+            } catch (err) {
+                alert("Gagal menyimpan file audio: " + err.message);
+            }
+        }
+
+        function renderTabelMusik() {
+            const tbody = document.getElementById('tabelMusikBody');
+            if (!tbody) return;
+            const combined = [
+                ...localAudioList.map(a => ({ type: 'audio', id: a.id, title: a.title })),
+                ...ytMusicList.map(y => ({ type: 'youtube', id: y._key, title: y.title, ytId: y.ytId }))
+            ];
+            if (combined.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-gray-500 italic">Belum ada lagu tersimpan. Upload file audio atau link YouTube di atas.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = combined.map((item, idx) => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-2.5 px-4 font-bold text-gray-400">${idx + 1}</td>
+                    <td class="py-2.5 px-4 font-semibold text-white">${item.title}</td>
+                    <td class="py-2.5 px-4">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.type === 'youtube' ? 'bg-rose-950/70 text-rose-300 border border-rose-500/40' : 'bg-emerald-950/70 text-emerald-300 border border-emerald-500/40'}">
+                            ${item.type === 'youtube' ? 'YouTube Link (Cloud)' : 'Audio Lokal (Permanen)'}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-4 text-center">
+                        <button onclick="putarMusikItem('${item.type}', '${item.id}')" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition">
+                            ▶ Putar
+                        </button>
+                    </td>
+                    <td class="py-2.5 px-4 text-center">
+                        <button onclick="hapusMusikPermanen('${item.type}', '${item.id}')" class="px-3 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-[11px] font-bold transition">
+                            🗑️ Hapus
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        let currentAudioBlobUrl = "";
+        function putarMusikItem(type, id) {
+            const box = document.getElementById('activeMusicPlayerBox');
+            const titleEl = document.getElementById('activeMusicTitle');
+            const badge = document.getElementById('musicStatusBadge');
+            const audioEl = document.getElementById('htmlAudioPlayer');
+            const ytWrap = document.getElementById('ytPlayerWrapper');
+            const ytIframe = document.getElementById('ytIframePlayer');
+
+            if (box) box.classList.remove('hidden');
+
+            if (type === 'youtube') {
+                const found = ytMusicList.find(y => y._key === id);
+                if (!found) return;
+                if (audioEl) { audioEl.pause(); audioEl.classList.add('hidden'); }
+                if (ytWrap && ytIframe) {
+                    ytWrap.classList.remove('hidden');
+                    ytIframe.src = `https://www.youtube.com/embed/${found.ytId}?autoplay=1`;
+                }
+                if (titleEl) titleEl.innerText = found.title;
+                if (badge) {
+                    badge.innerText = "▶ Memutar YouTube";
+                    badge.className = "text-[11px] px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold";
+                }
+            } else {
+                const found = localAudioList.find(a => a.id === id);
+                if (!found) return;
+                if (ytWrap && ytIframe) { ytIframe.src = ''; ytWrap.classList.add('hidden'); }
+                if (currentAudioBlobUrl) URL.revokeObjectURL(currentAudioBlobUrl);
+                currentAudioBlobUrl = URL.createObjectURL(found.blob);
+                if (audioEl) {
+                    audioEl.classList.remove('hidden');
+                    audioEl.src = currentAudioBlobUrl;
+                    audioEl.play().catch(() => {});
+                }
+                if (titleEl) titleEl.innerText = found.title;
+                if (badge) {
+                    badge.innerText = "▶ Memutar Audio";
+                    badge.className = "text-[11px] px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold";
+                }
+            }
+        }
+
+        function stopPemutarMusik() {
+            const box = document.getElementById('activeMusicPlayerBox');
+            const audioEl = document.getElementById('htmlAudioPlayer');
+            const ytIframe = document.getElementById('ytIframePlayer');
+            const badge = document.getElementById('musicStatusBadge');
+            if (audioEl) { audioEl.pause(); audioEl.src = ''; }
+            if (ytIframe) ytIframe.src = '';
+            if (box) box.classList.add('hidden');
+            if (badge) {
+                badge.innerText = "Tidak ada lagu diputar";
+                badge.className = "text-[11px] px-3 py-1 rounded-full bg-slate-800 text-gray-400 border border-slate-700 font-semibold";
+            }
+        }
+
+        async function hapusMusikPermanen(type, id) {
+            if (!confirm("Hapus lagu ini secara permanen?")) return;
+            if (type === 'youtube') {
+                dbMusikYt.child(id).remove();
+            } else {
+                try {
+                    const db = await getMusicDB();
+                    const tx = db.transaction('tracks', 'readwrite');
+                    tx.objectStore('tracks').delete(id);
+                    tx.oncomplete = () => muatAudioLokal();
+                } catch (e) {}
+            }
+        }
+        window.tambahLinkYoutube = tambahLinkYoutube;
+        window.uploadFileMusik = uploadFileMusik;
+        window.putarMusikItem = putarMusikItem;
+        window.stopPemutarMusik = stopPemutarMusik;
+        window.hapusMusikPermanen = hapusMusikPermanen;
+
         window.onload = function() {
             checkAuth();
             updateLiveClock();
@@ -4100,6 +4957,8 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             } catch (e) {}
             if (typeof renderPerbandinganCnn === 'function') renderPerbandinganCnn();
             if (typeof renderHasilSimpanKamera === 'function') renderHasilSimpanKamera();
+            if (typeof renderAnggotaCards === 'function') renderAnggotaCards();
+            if (typeof muatAudioLokal === 'function') muatAudioLokal();
             try {
                 if (localStorage.getItem('selada_auto_10min') === 'true') {
                     toggleAuto10Menit(true);
