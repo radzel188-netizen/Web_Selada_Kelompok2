@@ -93,8 +93,8 @@
                 <div class="flex items-center gap-3">
                     <span class="text-xl">👥</span>
                     <div>
-                        <span class="font-bold text-white block">Anggota &amp; Musik</span>
-                        <span class="text-[10px] text-gray-400">Tim Kelompok 8 &amp; Pemutar Lagu</span>
+                        <span class="font-bold text-white block">Anggota</span>
+                        <span class="text-[10px] text-gray-400">Tim Kelompok 8</span>
                     </div>
                 </div>
                 <span class="text-[10px] text-pink-400 font-bold opacity-0 group-hover:opacity-100 transition">&rarr;</span>
@@ -236,8 +236,8 @@
                         <div class="flex items-center gap-3">
                             <span class="text-lg">👥</span>
                             <div>
-                                <span class="font-bold text-xs block">Anggota &amp; Musik</span>
-                                <span class="text-[10px] text-gray-400">Tim Kelompok 8 &amp; Lagu</span>
+                                <span class="font-bold text-xs block">Anggota</span>
+                                <span class="text-[10px] text-gray-400">Tim Kelompok 8</span>
                             </div>
                         </div>
                     </button>
@@ -477,36 +477,41 @@
                 </div>
             </div>
 
-            <!-- ================= 3. GRAFIK RIWAYAT DATA TABEL (BERJALAN MENGIKUTI DATA TABEL) ================= -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Kiri: Grafik Riwayat Kelembapan Tanah -->
+            <!-- ================= 3. GRAFIK RIWAYAT DATA TABEL (ATAS-BAWAH LEBAR & BERJALAN REALTIME 1 PER 1) ================= -->
+            <div class="flex flex-col gap-6">
+                <!-- Atas (Lebar Penuh): Grafik Riwayat Kelembapan Tanah -->
                 <div class="glass p-6 rounded-3xl shadow-2xl border border-emerald-500/30 flex flex-col justify-between hover:border-emerald-500/50 transition">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-700/60 mb-2">
                         <div>
-                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Riwayat Tabel (Tanggal &amp; Jam Pengambilan)</span>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Riwayat Tabel Berjalan Real-Time (Tanggal &amp; Jam Pengambilan)</span>
                             <h3 class="text-base font-extrabold text-emerald-400 flex items-center gap-2">
                                 <span>🌱</span> Kelembapan Tanah (Data Tabel)
                             </h3>
                         </div>
-                        <div class="text-right">
-                            <span id="tableChartValSoil" class="text-2xl font-black text-emerald-400">-- %</span>
-                            <span id="tableChartDateBadge" class="text-[10px] block font-semibold text-emerald-300">Menunggu Data</span>
+                        <div class="flex items-center gap-4">
+                            <button onclick="toggleTableChartWalk()" id="btnToggleWalkChart" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold transition">
+                                ⏸ Jeda Gerak
+                            </button>
+                            <div class="text-right">
+                                <span id="tableChartValSoil" class="text-2xl font-black text-emerald-400">-- %</span>
+                                <span id="tableChartDateBadge" class="text-[10px] block font-semibold text-emerald-300">Menunggu Data</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="h-52 w-full mt-2">
+                    <div class="h-64 w-full mt-2">
                         <canvas id="tableSoilChart"></canvas>
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[10px] text-gray-400 mt-2">
-                        <span>Mengikuti seluruh titik data pada tabel</span>
+                        <span id="tableChartPointProgress">Berjalan 1 per 1 mengikuti data tabel</span>
                         <span class="text-emerald-400/80 font-mono">Sumbu X: Tanggal, Jam &amp; Menit</span>
                     </div>
                 </div>
 
-                <!-- Kanan: Grafik Riwayat Suhu Udara & Kelembapan Udara -->
+                <!-- Bawah (Lebar Penuh): Grafik Riwayat Suhu Udara & Kelembapan Udara -->
                 <div class="glass p-6 rounded-3xl shadow-2xl border border-blue-500/30 flex flex-col justify-between hover:border-blue-500/50 transition">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-700/60 mb-2">
                         <div>
-                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Riwayat Tabel (Tanggal &amp; Jam Pengambilan)</span>
+                            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Grafik Riwayat Tabel Berjalan Real-Time (Tanggal &amp; Jam Pengambilan)</span>
                             <h3 class="text-base font-extrabold text-blue-400 flex items-center gap-2">
                                 <span>🌡️</span> Suhu &amp; Kelembapan Udara (Data Tabel)
                             </h3>
@@ -516,7 +521,7 @@
                             <span id="tableChartDateBadgeRight" class="text-[10px] block font-semibold text-cyan-300">Menunggu Data</span>
                         </div>
                     </div>
-                    <div class="h-52 w-full mt-2">
+                    <div class="h-64 w-full mt-2">
                         <canvas id="tableTempHumChart"></canvas>
                     </div>
                     <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[10px] text-gray-400 mt-2">
@@ -2601,14 +2606,26 @@
         }
         window.pilihTanggalTabel = pilihTanggalTabel;
 
-        function updateTableHistoryCharts() {
+        let tableChartWalking = true;
+        let tableChartWalkEndIdx = 0;
+        let tableChartWalkTimer = null;
+        let tableChartPauseTicks = 0;
+        const TABLE_CHART_WINDOW = 24;
+
+        function renderTableChartSlice(endIdx) {
             if (typeof tableSoilChart === 'undefined' || typeof tableTempHumChart === 'undefined') return;
+            if (!riwayatTabel || riwayatTabel.length === 0) return;
+
+            const safeEnd = Math.min(riwayatTabel.length, Math.max(1, endIdx));
+            const startIdx = Math.max(0, safeEnd - TABLE_CHART_WINDOW);
+            const slice = riwayatTabel.slice(startIdx, safeEnd);
+
             const labels = [];
             const soils = [];
             const temps = [];
             const hums = [];
 
-            riwayatTabel.forEach(row => {
+            slice.forEach(row => {
                 const ms = parseDateTimeDariRiwayat(row);
                 let labelStr = row.waktu || '';
                 if (ms > 0) {
@@ -2632,15 +2649,58 @@
             tableTempHumChart.data.datasets[1].data = hums;
             tableTempHumChart.update();
 
-            if (riwayatTabel.length > 0) {
-                const lastRow = riwayatTabel[riwayatTabel.length - 1];
-                const lastMs = parseDateTimeDariRiwayat(lastRow);
-                const tglBadge = lastMs > 0 ? new Date(lastMs).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Terbaru';
-                if (document.getElementById('tableChartValSoil')) document.getElementById('tableChartValSoil').innerText = `${lastRow.kelembapan_tanah} %`;
-                if (document.getElementById('tableChartDateBadge')) document.getElementById('tableChartDateBadge').innerText = tglBadge;
-                if (document.getElementById('tableChartValTempHum')) document.getElementById('tableChartValTempHum').innerText = `${lastRow.suhu} °C / ${lastRow.kelembapan_udara} %`;
-                if (document.getElementById('tableChartDateBadgeRight')) document.getElementById('tableChartDateBadgeRight').innerText = tglBadge;
+            const activeRow = slice[slice.length - 1];
+            const activeMs = parseDateTimeDariRiwayat(activeRow);
+            const tglBadge = activeMs > 0
+                ? new Date(activeMs).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB'
+                : (activeRow.waktu || 'Terbaru');
+
+            if (document.getElementById('tableChartValSoil')) document.getElementById('tableChartValSoil').innerText = `${activeRow.kelembapan_tanah} %`;
+            if (document.getElementById('tableChartDateBadge')) document.getElementById('tableChartDateBadge').innerText = tglBadge;
+            if (document.getElementById('tableChartValTempHum')) document.getElementById('tableChartValTempHum').innerText = `${activeRow.suhu} °C / ${activeRow.kelembapan_udara} %`;
+            if (document.getElementById('tableChartDateBadgeRight')) document.getElementById('tableChartDateBadgeRight').innerText = tglBadge;
+            if (document.getElementById('tableChartPointProgress')) {
+                document.getElementById('tableChartPointProgress').innerText = `Berjalan Real-Time: Data ke-${safeEnd} dari ${riwayatTabel.length}`;
             }
+        }
+
+        function startTableChartWalk() {
+            if (tableChartWalkTimer) clearInterval(tableChartWalkTimer);
+            tableChartWalkTimer = setInterval(() => {
+                if (!tableChartWalking || !riwayatTabel || riwayatTabel.length === 0) return;
+                if (tableChartWalkEndIdx < riwayatTabel.length) {
+                    tableChartWalkEndIdx += 1;
+                    renderTableChartSlice(tableChartWalkEndIdx);
+                } else {
+                    tableChartPauseTicks += 1;
+                    if (tableChartPauseTicks >= 4) {
+                        tableChartPauseTicks = 0;
+                        tableChartWalkEndIdx = 1;
+                        renderTableChartSlice(tableChartWalkEndIdx);
+                    }
+                }
+            }, 650);
+        }
+
+        function toggleTableChartWalk() {
+            tableChartWalking = !tableChartWalking;
+            const btn = document.getElementById('btnToggleWalkChart');
+            if (btn) {
+                btn.innerText = tableChartWalking ? '⏸ Jeda Gerak' : '▶ Jalan Real-Time';
+            }
+            if (!tableChartWalking && riwayatTabel.length > 0) {
+                renderTableChartSlice(riwayatTabel.length);
+            }
+        }
+        window.toggleTableChartWalk = toggleTableChartWalk;
+
+        function updateTableHistoryCharts() {
+            if (!riwayatTabel || riwayatTabel.length === 0) return;
+            if (tableChartWalkEndIdx === 0 || !tableChartWalking) {
+                tableChartWalkEndIdx = Math.min(riwayatTabel.length, 1);
+            }
+            renderTableChartSlice(tableChartWalking ? tableChartWalkEndIdx : riwayatTabel.length);
+            if (!tableChartWalkTimer) startTableChartWalk();
         }
 
         dbTabel.on('value', (snapshot) => {
