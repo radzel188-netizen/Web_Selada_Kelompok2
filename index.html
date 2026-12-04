@@ -2117,14 +2117,20 @@
             if (typeof updateLstmChart === "function") updateLstmChart(soil, suhu);
         }
 
-        // Listener Firebase RTDB (Real-time Cloud Sync)
-        db.limitToLast(1).on('child_added', (snapshot) => {
-            const raw = snapshot.val();
-            if (raw) {
-                const soil = parseFloat(raw.kelembapan_tanah) || 0;
-                const suhu = parseFloat(raw.suhu) || 0;
-                const hum  = parseFloat(raw.kelembapan_udara) || 0;
-                updateSensorUI(suhu, hum, soil, raw.status, null);
+        // Listener Firebase RTDB (Real-time Cloud Sync - Abaikan node non-sensor seperti 'hasil_analisis')
+        db.limitToLast(10).on('value', (snapshot) => {
+            let latestSensor = null;
+            snapshot.forEach((child) => {
+                const v = child.val();
+                if (v && (v.suhu !== undefined || v.kelembapan_tanah !== undefined || v.kelembapan_udara !== undefined)) {
+                    latestSensor = v;
+                }
+            });
+            if (latestSensor) {
+                const soil = parseFloat(latestSensor.kelembapan_tanah) || 0;
+                const suhu = parseFloat(latestSensor.suhu) || 0;
+                const hum  = parseFloat(latestSensor.kelembapan_udara) || 0;
+                updateSensorUI(suhu, hum, soil, latestSensor.status, null);
             }
         });
 
