@@ -2877,8 +2877,25 @@
 
         function eksekusiAuto10MenitTepat() {
             if (!auto10MinEnabled || isAutoSaving10m) return;
+            const nowMs = Date.now();
+
+            // Kunci anti-double (minimal jeda 30 detik antar auto-capture, termasuk lintas tab browser)
+            if (nowMs - lastAutoCaptureMs < 30000) return;
+            try {
+                const sharedLast = parseInt(localStorage.getItem('selada_last_auto_push_ms') || '0', 10) || 0;
+                if (nowMs - sharedLast < 30000) {
+                    lastAutoCaptureMs = sharedLast;
+                    return;
+                }
+                localStorage.setItem('selada_last_auto_push_ms', String(nowMs));
+            } catch (e) {}
+
+            if (auto10MinExactTimeout) {
+                clearTimeout(auto10MinExactTimeout);
+                auto10MinExactTimeout = null;
+            }
             isAutoSaving10m = true;
-            lastAutoCaptureMs = Date.now();
+            lastAutoCaptureMs = nowMs;
             catatDataTabel(true);
         }
 
@@ -2886,6 +2903,11 @@
             if (!auto10MinEnabled) return;
             const nowMs = Date.now();
             let lastMs = getLatestDataTimestampMs();
+            try {
+                const sharedLast = parseInt(localStorage.getItem('selada_last_auto_push_ms') || '0', 10) || 0;
+                if (sharedLast > lastMs) lastMs = sharedLast;
+            } catch (e) {}
+
             if (!lastMs) {
                 lastMs = nowMs - AUTO_10_MIN_MS;
             }
@@ -2946,9 +2968,10 @@
             };
 
             lastAutoCaptureMs = Date.now();
+            try { localStorage.setItem('selada_last_auto_push_ms', String(lastAutoCaptureMs)); } catch (e) {}
             dbTabel.push(itemBaru)
                 .then(() => {
-                    isAutoSaving10m = false;
+                    setTimeout(() => { isAutoSaving10m = false; }, 1500);
                     jalankanPrediksiLSTMRealtime(itemBaru);
                     if (!isAuto) {
                         alert("✅ Data sensor berhasil dicatat ke Database Cloud!\n\nProyeksi pertumbuhan 4 hari ke depan pada menu Prediksi LSTM telah otomatis diperbarui.");
