@@ -1779,13 +1779,13 @@
         const ADMIN_PASSWORD = "nabilRDZ123";
 
         function isAdminUser() {
-            return sessionStorage.getItem("selada_role") === "admin";
+            return localStorage.getItem("selada_role") === "admin";
         }
         let currentDap = 1;
         let sessionLstmTriggered = false;
 
         function checkAuth() {
-            const isAuth = sessionStorage.getItem("selada_auth");
+            const isAuth = localStorage.getItem("selada_auth");
             const modal = document.getElementById('loginModal');
             const dash = document.getElementById('mainDashboard');
 
@@ -1826,8 +1826,8 @@
             const isUser = (u.toLowerCase() === USERNAME_VALID.toLowerCase() && p === PASSWORD_VALID);
             const isAdmin = (u.toLowerCase() === ADMIN_USERNAME.toLowerCase() && p === ADMIN_PASSWORD);
             if (isUser || isAdmin) {
-                sessionStorage.setItem("selada_auth", "true");
-                sessionStorage.setItem("selada_role", isAdmin ? "admin" : "user");
+                localStorage.setItem("selada_auth", "true");
+                localStorage.setItem("selada_role", isAdmin ? "admin" : "user");
                 if (err) {
                     err.classList.add('hidden');
                     err.style.display = 'none';
@@ -1847,8 +1847,8 @@
         }
 
         function handleLogout() {
-            sessionStorage.removeItem("selada_auth");
-            sessionStorage.removeItem("selada_role");
+            localStorage.removeItem("selada_auth");
+            localStorage.removeItem("selada_role");
             checkAuth();
         }
 
