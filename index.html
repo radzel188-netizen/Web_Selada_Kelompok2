@@ -5289,42 +5289,29 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             if (!isAdminUser()) return;
             const row = riwayatTabel.find(r => r._key === key);
             if (!row) return;
-            const newWaktu = prompt("Edit Jadwal (Tanggal & Waktu):", row.waktu || '');
-            if (newWaktu === null) return;
-            const newSuhu = prompt("Edit Suhu Udara (°C):", row.suhu);
-            if (newSuhu === null) return;
-            const newHum = prompt("Edit Kelembapan Udara (%):", row.kelembapan_udara);
-            if (newHum === null) return;
-            const newSoil = prompt("Edit Kelembapan Tanah (%):", row.kelembapan_tanah);
+            const newSoil = prompt("Edit Kelembapan Tanah (%):\n(Otomatis hitung Kondisi Tanah & Status Pompa: <65% Kering/ON, 65-78% Normal/OFF, >78% Basah/OFF)", row.kelembapan_tanah);
             if (newSoil === null) return;
-            const soilNum = parseFloat(newSoil) || 0;
-            const defaultStatus = soilNum < 65 ? "Kering" : (soilNum <= 78 ? "Normal" : "Basah");
-            const newStatus = prompt("Edit Kondisi Tanah (Kering / Normal / Basah):", row.statusTanah || defaultStatus);
-            if (newStatus === null) return;
-            const newPompa = prompt("Edit Status Pompa (contoh: OFF (Standby) / ON (Menyiram)):", row.statusPompa || 'OFF (Standby)');
-            if (newPompa === null) return;
+            const soilNum = parseFloat(newSoil);
+            if (isNaN(soilNum)) return alert("⚠️ Masukkan angka kelembapan tanah yang valid!");
 
-            const suhuNum = parseFloat(newSuhu) || row.suhu;
-            const humNum = parseFloat(newHum) || row.kelembapan_udara;
+            const autoStatus = soilNum < 65 ? "Kering" : (soilNum <= 78 ? "Normal" : "Basah");
+            const autoPompa = soilNum < 65 ? "ON (Menyiram)" : "OFF (Standby)";
+
             dbTabel.child(key).update({
-                waktu: newWaktu.trim() || row.waktu,
-                suhu: suhuNum,
-                kelembapan_udara: humNum,
                 kelembapan_tanah: soilNum,
-                statusTanah: newStatus.trim() || defaultStatus,
-                statusPompa: newPompa.trim() || row.statusPompa
+                statusTanah: autoStatus,
+                statusPompa: autoPompa
             }).then(() => {
                 // Ikut perbarui tampilan LSTM & CNN secara langsung TANPA menyimpan ke tabel history foto
-                const updatedSensor = { suhu: suhuNum, kelembapan_udara: humNum, kelembapan_tanah: soilNum };
+                const updatedSensor = { suhu: row.suhu, kelembapan_udara: row.kelembapan_udara, kelembapan_tanah: soilNum };
                 if (typeof jalankanPrediksiLSTMRealtime === 'function') {
                     jalankanPrediksiLSTMRealtime(updatedSensor, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null, true);
                 }
                 if (typeof cnnChart !== 'undefined' && cnnChart.data && sessionCnnTriggered) {
                     cnnChart.data.datasets[0].data[0] = soilNum;
-                    cnnChart.data.datasets[0].data[1] = humNum;
                     cnnChart.update();
                 }
-                alert("✅ Data monitoring berhasil diperbarui oleh Admin & tampilan LSTM/CNN ikut tersinkron (tanpa masuk history foto)!");
+                alert(`✅ Kelembapan Tanah diperbarui menjadi ${soilNum}% (${autoStatus} | Pompa: ${autoPompa})!\nTampilan LSTM & CNN ikut tersinkron (tanpa masuk history foto).`);
             });
         }
 
