@@ -301,6 +301,9 @@
                     <button onclick="bukaModalLaporanEmail()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-600/30 transition">
                         <span>📧</span> Kirim Laporan
                     </button>
+                    <button id="btnAdminTopLogout" onclick="logout()" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 transition" title="Keluar dari akun ini">
+                        <span>🚪</span> Logout
+                    </button>
                 </div>
             </header>
 
@@ -1774,7 +1777,22 @@
                     dash.classList.remove('hidden');
                     dash.classList.add('flex');
                 }
+                const btnTopLogout = document.getElementById('btnAdminTopLogout');
+                if (btnTopLogout) {
+                    if (isAdminUser()) {
+                        btnTopLogout.classList.remove('hidden');
+                        btnTopLogout.classList.add('flex');
+                    } else {
+                        btnTopLogout.classList.add('hidden');
+                        btnTopLogout.classList.remove('flex');
+                    }
+                }
             } else {
+                const btnTopLogout = document.getElementById('btnAdminTopLogout');
+                if (btnTopLogout) {
+                    btnTopLogout.classList.add('hidden');
+                    btnTopLogout.classList.remove('flex');
+                }
                 if (modal) {
                     modal.style.setProperty('display', 'flex', 'important');
                     modal.classList.remove('hidden');
