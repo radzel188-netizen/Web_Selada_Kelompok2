@@ -1047,14 +1047,8 @@
                     <span>Garis abu-abu pada grafik adalah nilai sebenarnya dari data sensor sebagai pembanding akurasi model LSTM.</span>
                 </div>
             </div>
-        </div>
 
-        
-
-<!-- ================= BAGIAN 5: PENGATURAN (SETTINGS) ================= -->
-        
-
-                    <!-- Tabel History Upload Foto & Proyeksi LSTM (Tersimpan di Web, Klik Foto Fullscreen, Admin Bisa Edit) -->
+            <!-- Tabel History Upload Foto & Proyeksi LSTM (Di Bagian Paling Bawah Menu LSTM) -->
             <div class="glass p-6 rounded-3xl shadow-xl border border-blue-500/30 space-y-3 mt-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
                     <div>
@@ -3899,7 +3893,7 @@
             const baseTemp = parseFloat(sData.suhu) || 26.5;
             const baseLebar = (cnnData && cnnData.lebar_cm > 0) ? cnnData.lebar_cm : parseFloat((3.5 + dap * 0.44).toFixed(2));
             const baseMaturity = (cnnData && cnnData.skor > 0)
-                ? parseFloat(((0.55 * (dap / 38) * 100) + (0.45 * cnnData.skor)).toFixed(1))
+                ? parseFloat(Math.min(99.9, (0.70 * (dap / 38) * 100) + (0.30 * cnnData.skor)).toFixed(1))
                 : parseFloat(Math.min(99.9, Math.max(5.0, (dap / 38) * 100)).toFixed(1));
 
             // Update Header & Summary Cards LSTM
@@ -4052,7 +4046,7 @@
             if (prevDayData && res.lebar_cm < prevDayData.lebar_cm) {
                 const rawLebar = res.lebar_cm;
                 // Koreksi cerdas: gabungkan memori pertumbuhan hari sebelumnya agar tidak turun drastis akibat sudut/cahaya
-                const calibratedLebar = parseFloat(Math.max(prevDayData.lebar_cm, ((prevDayData.lebar_cm * 0.65) + (rawLebar * 0.35) + 0.15)).toFixed(2));
+                const calibratedLebar = parseFloat(Math.max(prevDayData.lebar_cm, ((prevDayData.lebar_cm * 0.70) + (rawLebar * 0.30))).toFixed(2));
                 const calibratedSkor = parseFloat(Math.min(100, Math.max(prevDayData.skor || 5, ((0.85 * Math.min(1.05, calibratedLebar / 20.0)) + (0.15 * (res.greenRatio || 0.85))) * 100)).toFixed(1));
                 if (noteBox && noteText) {
                     noteBox.classList.remove('hidden');
