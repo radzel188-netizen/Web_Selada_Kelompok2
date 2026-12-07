@@ -1833,6 +1833,9 @@
                     err.style.display = 'none';
                 }
                 checkAuth();
+                if (typeof renderTabel === 'function') renderTabel();
+                if (typeof renderHistoryCnn === 'function') renderHistoryCnn();
+                if (typeof renderHistoryLstm === 'function') renderHistoryLstm();
             } else {
                 if (err) {
                     err.classList.remove('hidden');
@@ -5294,12 +5297,26 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             if (newSoil === null) return;
             const soilNum = parseFloat(newSoil) || 0;
             const newStatus = soilNum < 65 ? "Kering" : (soilNum <= 78 ? "Normal" : "Basah");
+            const suhuNum = parseFloat(newSuhu) || row.suhu;
+            const humNum = parseFloat(newHum) || row.kelembapan_udara;
             dbTabel.child(key).update({
-                suhu: parseFloat(newSuhu) || row.suhu,
-                kelembapan_udara: parseFloat(newHum) || row.kelembapan_udara,
+                suhu: suhuNum,
+                kelembapan_udara: humNum,
                 kelembapan_tanah: soilNum,
                 statusTanah: newStatus
-            }).then(() => alert("✅ Data monitoring berhasil diperbarui oleh Admin!"));
+            }).then(() => {
+                // Ikut perbarui tampilan LSTM & CNN secara langsung TANPA menyimpan ke tabel history foto
+                const updatedSensor = { suhu: suhuNum, kelembapan_udara: humNum, kelembapan_tanah: soilNum };
+                if (typeof jalankanPrediksiLSTMRealtime === 'function') {
+                    jalankanPrediksiLSTMRealtime(updatedSensor, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null, true);
+                }
+                if (typeof cnnChart !== 'undefined' && cnnChart.data && sessionCnnTriggered) {
+                    cnnChart.data.datasets[0].data[0] = soilNum;
+                    cnnChart.data.datasets[0].data[1] = humNum;
+                    cnnChart.update();
+                }
+                alert("✅ Data monitoring berhasil diperbarui oleh Admin & tampilan LSTM/CNN ikut tersinkron (tanpa masuk history foto)!");
+            });
         }
 
         function editCnnHistoryAdmin(id) {
