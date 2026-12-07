@@ -4116,31 +4116,15 @@
         }
 
         function ubahHariLstm(delta) {
-            const maxActual = actualDap || hitungUmurTanamanDariDataAwal() || 1;
-            const target = (parseInt(currentDap, 10) || maxActual) + delta;
-            if (target > maxActual) {
-                alert(`⏳ Hari belum berganti!
-
-Hari aktual tanaman saat ini baru mencapai Hari ke-${maxActual}. Anda hanya bisa melihat riwayat hari sebelumnya (tombol -) atau kembali ke Hari ke-${maxActual}.`);
-                currentDap = maxActual;
-                const inputEl = document.getElementById('inputUmurTanaman');
-                if (inputEl) inputEl.value = currentDap;
-                return;
-            }
-            if (target < 1) return;
+            const target = Math.min(42, Math.max(1, (parseInt(currentDap, 10) || 1) + delta));
             muatTampilanLstmUntukHari(target);
         }
 
         function setHariLstm(val) {
             const parsed = parseInt(val, 10);
-            const maxActual = actualDap || hitungUmurTanamanDariDataAwal() || 1;
             if (!isNaN(parsed)) {
-                if (parsed > maxActual) {
-                    alert(`⏳ Hari belum berganti! Hari aktual saat ini adalah Hari ke-${maxActual}.`);
-                    muatTampilanLstmUntukHari(maxActual);
-                    return;
-                }
-                muatTampilanLstmUntukHari(Math.max(1, parsed));
+                const target = Math.min(42, Math.max(1, parsed));
+                muatTampilanLstmUntukHari(target);
             }
         }
 
