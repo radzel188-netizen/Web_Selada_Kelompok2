@@ -632,7 +632,7 @@
             <div class="glass p-6 rounded-3xl shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-blue-500/20">
                 <div>
                     <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 flex items-center gap-2">
-                        <span>🔮</span> Prediksi Pertumbuhan LSTM (Siklus 42 Hari Selada)
+                        <span>🔮</span> Prediksi Pertumbuhan LSTM (Siklus 38 Hari Selada (Mulai 12 HST))
                     </h2>
                     <p class="text-xs text-gray-400 mt-0.5">Analisis Time-Series Pembelajaran Mendalam (Deep Learning LSTM) untuk memprediksi tingkat kematangan & pertumbuhan tanaman selada</p>
                 </div>
@@ -675,13 +675,13 @@
                     </div>
                     <div class="mt-3">
                         <div class="flex justify-between text-[10px] text-gray-400 mb-1">
-                            <span id="lstmSiklusText">Siklus Tanam: -- / 42 Hari</span>
+                            <span id="lstmSiklusText">Siklus Tanam: -- / 38 Hari</span>
                             <span class="text-cyan-400 font-bold" id="lstmSiklusPct">0.0%</span>
                         </div>
                         <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
                             <div id="lstmSiklusBar" class="bg-gradient-to-r from-blue-500 to-cyan-400 h-full w-[0%]"></div>
                         </div>
-                        <span class="text-[9px] text-gray-500 mt-1 block">Target Panen: Hari ke-42</span>
+                        <span class="text-[9px] text-gray-500 mt-1 block">Target Panen: Hari ke-38 (Proyeksi s/d 42)</span>
                     </div>
                 </div>
 
@@ -1054,7 +1054,38 @@
 <!-- ================= BAGIAN 5: PENGATURAN (SETTINGS) ================= -->
         
 
-        <!-- ================= BAGIAN 5: DASHBOARD 4 (CNN - TINGKAT KEMATANGAN SELADA & SEGMENTASI DAUN) ================= -->
+                    <!-- Tabel History Upload Foto & Proyeksi LSTM (Tersimpan di Web, Klik Foto Fullscreen, Admin Bisa Edit) -->
+            <div class="glass p-6 rounded-3xl shadow-xl border border-blue-500/30 space-y-3 mt-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div>
+                        <h4 class="text-sm font-bold text-blue-300 flex items-center gap-2">
+                            <span>🕒</span> Tabel History Upload Foto &amp; Prediksi LSTM
+                        </h4>
+                        <p class="text-[11px] text-gray-400">Riwayat foto yang masuk ke proyeksi LSTM beserta umur tanaman &amp; hasil H+1 s/d H+4.</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto overflow-y-auto max-h-80 rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs text-gray-300">
+                        <thead class="bg-slate-900/95 text-gray-400 uppercase text-[10px] font-bold border-b border-slate-800 sticky top-0 z-10">
+                            <tr>
+                                <th class="py-2.5 px-3">No</th>
+                                <th class="py-2.5 px-3">Tanggal &amp; Jam</th>
+                                <th class="py-2.5 px-3">Foto</th>
+                                <th class="py-2.5 px-3">Umur (HST)</th>
+                                <th class="py-2.5 px-3">Kematangan</th>
+                                <th class="py-2.5 px-3">Proyeksi H+4</th>
+                                <th class="py-2.5 px-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lstmHistoryTableBody" class="divide-y divide-slate-800/60">
+                            <tr><td colspan="7" class="py-4 text-center text-gray-500 italic">Belum ada history prediksi LSTM.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+<!-- ================= BAGIAN 5: DASHBOARD 4 (CNN - TINGKAT KEMATANGAN SELADA & SEGMENTASI DAUN) ================= -->
         <div id="sec-baris4" class="dashboard-section space-y-6 hidden">
             <!-- Header CNN (Sesuai Referensi Gambar web-selada-ten) -->
             <div class="glass p-6 rounded-3xl shadow-2xl border border-slate-700/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1345,6 +1376,36 @@
                 </div>
             </div>
 
+            <!-- Tabel History Upload Foto CNN (Tersimpan di Web, Klik Foto Fullscreen, Admin Bisa Edit) -->
+            <div class="glass p-6 rounded-3xl shadow-xl border border-purple-500/30 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                    <div>
+                        <h4 class="text-sm font-bold text-purple-300 flex items-center gap-2">
+                            <span>🖼️</span> Tabel History Upload Foto CNN
+                        </h4>
+                        <p class="text-[11px] text-gray-400">Riwayat foto &amp; hasil deteksi CNN tersimpan di web (klik foto untuk perbesar penuh).</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto overflow-y-auto max-h-80 rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs text-gray-300">
+                        <thead class="bg-slate-900/95 text-gray-400 uppercase text-[10px] font-bold border-b border-slate-800 sticky top-0 z-10">
+                            <tr>
+                                <th class="py-2.5 px-3">No</th>
+                                <th class="py-2.5 px-3">Tanggal &amp; Jam</th>
+                                <th class="py-2.5 px-3">Foto</th>
+                                <th class="py-2.5 px-3">Lebar (L)</th>
+                                <th class="py-2.5 px-3">Skor (K)</th>
+                                <th class="py-2.5 px-3">Fase</th>
+                                <th class="py-2.5 px-3 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cnnHistoryTableBody" class="divide-y divide-slate-800/60">
+                            <tr><td colspan="7" class="py-4 text-center text-gray-500 italic">Belum ada history upload foto CNN.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <!-- Panel Perbandingan Upload Foto CNN (Tanpa Batas Maksimal & Tanpa Ketergantungan Jam Upload) -->
             <div class="glass p-6 rounded-3xl shadow-xl border border-indigo-500/30 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
@@ -1433,38 +1494,45 @@
                     </div>
                 </div>
 
-                <!-- Pemutar Aktif (Audio Player & YouTube Embed Player) -->
-                <div id="activeMusicPlayerBox" class="hidden bg-slate-950/90 p-4 rounded-2xl border border-indigo-500/40 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-indigo-300 flex items-center gap-2">
-                            <span>🎶</span> Sedang Diputar: <b id="activeMusicTitle" class="text-white">-</b>
-                        </span>
-                        <button onclick="stopPemutarMusik()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold">
-                            ⏹ Stop
-                        </button>
+                <!-- Split 2 Kolom: KIRI Tabel Daftar Lagu (Scrollable), KANAN Video/Audio Player -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <!-- KIRI: Tabel Daftar Lagu Tersimpan (Bisa Scroll) -->
+                    <div class="lg:col-span-6 overflow-x-auto overflow-y-auto max-h-80 rounded-2xl border border-slate-800 bg-slate-950/60">
+                        <table class="w-full text-left text-xs text-gray-300">
+                            <thead class="bg-slate-900/95 text-gray-400 uppercase text-[10px] font-bold border-b border-slate-800 sticky top-0 z-10">
+                                <tr>
+                                    <th class="py-2.5 px-3">No</th>
+                                    <th class="py-2.5 px-3">Judul Lagu</th>
+                                    <th class="py-2.5 px-3">Tipe</th>
+                                    <th class="py-2.5 px-3 text-center">Putar</th>
+                                    <th class="py-2.5 px-3 text-center">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelMusikBody" class="divide-y divide-slate-800/60">
+                                <tr><td colspan="5" class="py-6 text-center text-gray-500 italic">Belum ada lagu tersimpan. Upload file audio atau link YouTube di atas.</td></tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <audio id="htmlAudioPlayer" controls class="w-full hidden"></audio>
-                    <div id="ytPlayerWrapper" class="hidden aspect-video max-h-64 w-full rounded-xl overflow-hidden border border-slate-800 bg-black">
-                        <iframe id="ytIframePlayer" class="w-full h-full" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                    </div>
-                </div>
 
-                <!-- Tabel Daftar Lagu Tersimpan -->
-                <div class="overflow-x-auto overflow-y-auto max-h-72 rounded-xl border border-slate-800">
-                    <table class="w-full text-left text-xs text-gray-300">
-                        <thead class="bg-slate-900/95 text-gray-400 uppercase text-[11px] font-bold border-b border-slate-800 sticky top-0 z-10">
-                            <tr>
-                                <th class="py-3 px-4">No</th>
-                                <th class="py-3 px-4">Judul Lagu</th>
-                                <th class="py-3 px-4">Sumber / Tipe</th>
-                                <th class="py-3 px-4 text-center">Putar</th>
-                                <th class="py-3 px-4 text-center">Hapus Permanen</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelMusikBody" class="divide-y divide-slate-800/60">
-                            <tr><td colspan="5" class="py-5 text-center text-gray-500 italic">Belum ada lagu tersimpan. Upload file audio atau link YouTube di atas.</td></tr>
-                        </tbody>
-                    </table>
+                    <!-- KANAN: Pemutar Aktif (Audio Player & YouTube Video Player) -->
+                    <div class="lg:col-span-6 bg-slate-950/90 p-4 rounded-2xl border border-indigo-500/40 space-y-3 min-h-[240px] flex flex-col justify-between">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-bold text-indigo-300 flex items-center gap-2">
+                                <span>🎶</span> Sedang Diputar: <b id="activeMusicTitle" class="text-white">-</b>
+                            </span>
+                            <button onclick="stopPemutarMusik()" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-gray-300 border border-slate-700 font-bold">
+                                ⏹ Stop
+                            </button>
+                        </div>
+                        <div id="musicPlayerEmptyState" class="flex-1 flex flex-col items-center justify-center text-center text-gray-500 py-8 text-xs">
+                            <span class="text-3xl mb-2">🎧</span>
+                            <span>Pilih lagu dari tabel di sebelah kiri lalu klik <b>▶ Putar</b></span>
+                        </div>
+                        <audio id="htmlAudioPlayer" controls class="w-full hidden"></audio>
+                        <div id="ytPlayerWrapper" class="hidden aspect-video w-full rounded-xl overflow-hidden border border-slate-800 bg-black">
+                            <iframe id="ytIframePlayer" class="w-full h-full" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1707,6 +1775,12 @@
         // ================= 1. AUTENTIKASI LOGIN =================
         const USERNAME_VALID = "seladakeriting123_";
         const PASSWORD_VALID = "akumanis123";
+        const ADMIN_USERNAME = "nabil1234";
+        const ADMIN_PASSWORD = "nabilRDZ123";
+
+        function isAdminUser() {
+            return sessionStorage.getItem("selada_role") === "admin";
+        }
         let currentDap = 1;
         let sessionLstmTriggered = false;
 
@@ -1749,8 +1823,11 @@
             const u = uEl ? uEl.value.trim() : "";
             const p = pEl ? pEl.value.trim() : "";
 
-            if (u.toLowerCase() === USERNAME_VALID.toLowerCase() && p === PASSWORD_VALID) {
+            const isUser = (u.toLowerCase() === USERNAME_VALID.toLowerCase() && p === PASSWORD_VALID);
+            const isAdmin = (u.toLowerCase() === ADMIN_USERNAME.toLowerCase() && p === ADMIN_PASSWORD);
+            if (isUser || isAdmin) {
                 sessionStorage.setItem("selada_auth", "true");
+                sessionStorage.setItem("selada_role", isAdmin ? "admin" : "user");
                 if (err) {
                     err.classList.add('hidden');
                     err.style.display = 'none';
@@ -1768,6 +1845,7 @@
 
         function handleLogout() {
             sessionStorage.removeItem("selada_auth");
+            sessionStorage.removeItem("selada_role");
             checkAuth();
         }
 
@@ -2580,7 +2658,8 @@
             const now = new Date();
             const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             const diffDays = Math.floor((todayMid.getTime() - startMid.getTime()) / (1000 * 60 * 60 * 24));
-            return Math.min(42, Math.max(1, diffDays + 1));
+            // Mulai tanam saat pengambilan data awal = 12 HST, target panen = 38 hari (monitoring 26 hari)
+            return Math.min(38, Math.max(12, 12 + diffDays));
         }
 
         let selectedTabelDateKey = "LATEST";
@@ -2746,8 +2825,8 @@
                 const tglStr = tanggalAwalData.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
                 if (document.getElementById('lstmPlantAge')) document.getElementById('lstmPlantAge').innerText = `Hari ke-${currentDap}`;
                 if (document.getElementById('lstmDapText')) document.getElementById('lstmDapText').innerText = `(Awal: ${tglStr})`;
-                const pct = ((currentDap / 42) * 100).toFixed(1);
-                if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${currentDap} / 42 Hari`;
+                const pct = ((currentDap / 38) * 100).toFixed(1);
+                if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${currentDap} / 38 Hari`;
                 if (document.getElementById('lstmSiklusPct')) document.getElementById('lstmSiklusPct').innerText = `${pct}%`;
                 if (document.getElementById('lstmSiklusBar')) document.getElementById('lstmSiklusBar').style.width = `${pct}%`;
             }
@@ -2814,7 +2893,8 @@
                     <td class="py-3 px-4 text-emerald-400 font-semibold">${row.kelembapan_tanah} %</td>
                     <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${row.statusTanah === 'Kering' ? 'bg-orange-900/40 text-orange-400 border border-orange-500/30' : (row.statusTanah === 'Normal' ? 'bg-emerald-900/40 text-emerald-400 border border-emerald-500/30' : 'bg-blue-900/40 text-blue-400 border border-blue-500/30')}">${row.statusTanah}</span></td>
                     <td class="py-3 px-4 font-bold ${row.statusPompa && row.statusPompa.includes('ON') ? 'text-emerald-400' : 'text-gray-400'}">${row.statusPompa}</td>
-                    <td class="py-3 px-4 text-center">
+                    <td class="py-3 px-4 text-center flex items-center justify-center gap-1.5">
+                        ${isAdminUser() ? `<button onclick="editBarisTabelAdmin('${row._key}')" class="bg-blue-500/15 hover:bg-blue-600 text-blue-300 hover:text-white px-2.5 py-1 rounded-lg border border-blue-500/30 transition text-xs font-bold" title="Edit Data (Khusus Admin)">✏️ Edit</button>` : ''}
                         <button onclick="hapusBarisTabel('${row._key}')" class="bg-red-500/10 hover:bg-red-600 text-red-400 hover:text-white px-2.5 py-1 rounded-lg border border-red-500/20 transition text-xs font-bold" title="Hapus baris data ini saja">
                             🗑️ Hapus
                         </button>
@@ -3070,7 +3150,19 @@
                 </tr>`;
             });
 
-            htmlTable += `</table></body></html>`;
+            htmlTable += `</table>    <!-- Modal Global Lihat Foto Fullscreen (Untuk Foto Anggota, History CNN & History LSTM) -->
+    <div id="globalPhotoModal" onclick="tutupFotoFullscreen()" class="hidden fixed inset-0 z-[9999] bg-black/90 backdrop-blur-sm items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full bg-slate-900 border border-slate-700 rounded-3xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-5 py-3 border-b border-slate-800">
+                <span id="globalPhotoModalCap" class="text-xs font-bold text-gray-200">Pratinjau Foto</span>
+                <button onclick="tutupFotoFullscreen()" class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">✕ Tutup</button>
+            </div>
+            <div class="bg-black flex items-center justify-center max-h-[80vh] overflow-hidden">
+                <img id="globalPhotoModalImg" src="" alt="Fullscreen" class="max-w-full max-h-[80vh] object-contain">
+            </div>
+        </div>
+    </div>
+</body></html>`;
 
             const blob = new Blob(['﻿', htmlTable], { type: 'application/vnd.ms-excel;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -3544,6 +3636,7 @@
                 updateDailyPhotoBadges(totalCnnPhotos);
                 tambahPerbandinganCnn({ no: totalCnnPhotos, lebar_cm: correctedRes.lebar_cm, skor: correctedRes.skorPanen, fase });
                 simpanMemoriOtakHarian(correctedRes, uploadedImageBase64, 1);
+                simpanKeHistoryCnnDanLstm(correctedRes, uploadedImageBase64);
                 return;
             }
 
@@ -3639,6 +3732,7 @@
                     const avgRes = terapkanKoreksiCerdasCnn(rawAvgRes);
                     terapkanHasilCnnKeUI(avgRes, uploadedImageBase64, true);
                     simpanMemoriOtakHarian(avgRes, uploadedImageBase64, validCount);
+                    simpanKeHistoryCnnDanLstm(avgRes, uploadedImageBase64);
                 }
                 if (pText) pText.innerText = `✅ Selesai! ${validCount} foto selada dilatih ke CNN & masuk prediksi LSTM 1–4 hari ke depan.`;
             } else {
@@ -3802,8 +3896,8 @@
             const baseTemp = parseFloat(sData.suhu) || 26.5;
             const baseLebar = (cnnData && cnnData.lebar_cm > 0) ? cnnData.lebar_cm : parseFloat((3.5 + dap * 0.44).toFixed(2));
             const baseMaturity = (cnnData && cnnData.skor > 0)
-                ? parseFloat(((0.55 * (dap / 42) * 100) + (0.45 * cnnData.skor)).toFixed(1))
-                : parseFloat(Math.min(99.9, Math.max(5.0, (dap / 42) * 100)).toFixed(1));
+                ? parseFloat(((0.55 * (dap / 38) * 100) + (0.45 * cnnData.skor)).toFixed(1))
+                : parseFloat(Math.min(99.9, Math.max(5.0, (dap / 38) * 100)).toFixed(1));
 
             // Update Header & Summary Cards LSTM
             const lstmBadge = document.getElementById('lstmBadgeStatus');
@@ -3818,8 +3912,8 @@
             if (document.getElementById('lstmPlantAge')) document.getElementById('lstmPlantAge').innerText = `Hari ke-${dap}`;
             if (document.getElementById('lstmDapText')) document.getElementById('lstmDapText').innerText = `(Awal: ${tglStr})`;
 
-            const siklusPct = Math.min(100, (dap / 42) * 100).toFixed(1);
-            if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${dap} / 42 Hari`;
+            const siklusPct = Math.min(100, (dap / 38) * 100).toFixed(1);
+            if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${dap} / 38 Hari`;
             if (document.getElementById('lstmSiklusPct')) document.getElementById('lstmSiklusPct').innerText = `${siklusPct}%`;
             if (document.getElementById('lstmSiklusBar')) document.getElementById('lstmSiklusBar').style.width = `${siklusPct}%`;
 
@@ -3842,7 +3936,7 @@
                 document.getElementById('gaugeValText').innerText = `${Math.round(baseMaturity)}%`;
                 document.getElementById('gaugeValText').className = "text-3xl font-black text-emerald-400";
             }
-            if (document.getElementById('gaugeCycleText')) document.getElementById('gaugeCycleText').innerText = `Siklus berjalan: Hari ke-${dap} dari 42`;
+            if (document.getElementById('gaugeCycleText')) document.getElementById('gaugeCycleText').innerText = `Siklus berjalan: Hari ke-${dap} dari 38`;
             if (document.getElementById('gaugeCyclePct')) document.getElementById('gaugeCyclePct').innerText = `${siklusPct}%`;
             if (document.getElementById('gaugeCycleBar')) document.getElementById('gaugeCycleBar').style.width = `${siklusPct}%`;
             if (document.getElementById('gaugeMaturitySummaryText')) {
@@ -3868,10 +3962,10 @@
 
                 let stageText = "Belum Siap Panen";
                 let badgeClass = "px-2 py-0.5 rounded-full text-[9px] font-black bg-sky-900/60 text-sky-300 uppercase";
-                if (targetDay >= 36 || pMat >= 85 || pMorph >= 20.0) {
-                    stageText = "Siap Panen";
+                if (targetDay >= 38 || pMat >= 85 || pMorph >= 20.0) {
+                    stageText = targetDay > 38 ? "Siap Panen (Lewat)" : "Siap Panen";
                     badgeClass = "px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-900/60 text-emerald-300 uppercase";
-                } else if (targetDay >= 24 || pMat >= 55 || pMorph >= 12.0) {
+                } else if (targetDay >= 25 || pMat >= 55 || pMorph >= 12.0) {
                     stageText = "Hampir Panen";
                     badgeClass = "px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-900/60 text-amber-300 uppercase";
                 }
@@ -4072,7 +4166,7 @@ Hari aktual tanaman saat ini baru mencapai Hari ke-${maxActual}. Anda hanya bisa
 
             if (document.getElementById('lstmPlantAge')) document.getElementById('lstmPlantAge').innerText = "--";
             if (document.getElementById('lstmDapText')) document.getElementById('lstmDapText').innerText = "(Menunggu Data)";
-            if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = "Siklus Tanam: -- / 42 Hari";
+            if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = "Siklus Tanam: -- / 38 Hari";
             if (document.getElementById('lstmSiklusPct')) document.getElementById('lstmSiklusPct').innerText = "0.0%";
             if (document.getElementById('lstmSiklusBar')) document.getElementById('lstmSiklusBar').style.width = "0%";
 
@@ -4751,36 +4845,107 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             renderAnggotaCards();
         });
 
+        let anggotaEditMode = [false, false, false, false];
+
+        function toggleMenuTitikTigaAnggota(idx) {
+            const menu = document.getElementById(`anggotaMenu_${idx}`);
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function aktifkanEditAnggota(idx) {
+            anggotaEditMode[idx] = true;
+            renderAnggotaCards();
+        }
+
+        function resetProfilAnggota(idx) {
+            if (!confirm(`Reset profil Anggota ${idx + 1}?`)) return;
+            anggotaList[idx] = { nama: '', npm: '', foto: '' };
+            anggotaEditMode[idx] = true;
+            anggotaEditMode[idx] = false;
+            try { localStorage.setItem('selada_anggota_kelompok', JSON.stringify(anggotaList)); } catch (e) {}
+            dbAnggota.set(anggotaList).catch(() => {});
+            renderAnggotaCards();
+        }
+
+        function bukaFotoFullscreen(src, caption = "Pratinjau Foto") {
+            if (!src) return;
+            const modal = document.getElementById('globalPhotoModal');
+            const img = document.getElementById('globalPhotoModalImg');
+            const cap = document.getElementById('globalPhotoModalCap');
+            if (modal && img) {
+                img.src = src;
+                if (cap) cap.innerText = caption;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function tutupFotoFullscreen() {
+            const modal = document.getElementById('globalPhotoModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+        window.toggleMenuTitikTigaAnggota = toggleMenuTitikTigaAnggota;
+        window.aktifkanEditAnggota = aktifkanEditAnggota;
+        window.resetProfilAnggota = resetProfilAnggota;
+        window.bukaFotoFullscreen = bukaFotoFullscreen;
+        window.tutupFotoFullscreen = tutupFotoFullscreen;
+
         function renderAnggotaCards() {
             const container = document.getElementById('anggotaContainer');
             if (!container) return;
-            container.innerHTML = anggotaList.map((m, idx) => `
-                <div class="glass p-5 rounded-3xl border border-slate-700/80 shadow-xl flex flex-col items-center text-center space-y-3">
-                    <div class="w-28 h-28 rounded-2xl bg-slate-950 border-2 border-dashed border-slate-700 overflow-hidden flex items-center justify-center relative">
+            container.innerHTML = anggotaList.map((m, idx) => {
+                const isSaved = !!(m.nama || m.npm || m.foto);
+                const isEditing = !isSaved || anggotaEditMode[idx];
+                return `
+                <div class="glass p-5 rounded-3xl border border-slate-700/80 shadow-xl flex flex-col items-center text-center space-y-3 relative">
+                    ${isSaved && !isEditing ? `
+                    <div class="absolute top-3.5 right-3.5 z-20">
+                        <button type="button" onclick="toggleMenuTitikTigaAnggota(${idx})" class="w-8 h-8 rounded-full bg-slate-800/90 hover:bg-slate-700 text-gray-200 flex items-center justify-center font-black text-base border border-slate-700 transition" title="Opsi Profil">⋮</button>
+                        <div id="anggotaMenu_${idx}" class="hidden absolute right-0 mt-1.5 w-36 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden text-left text-xs z-30">
+                            <button type="button" onclick="aktifkanEditAnggota(${idx})" class="w-full px-3 py-2 hover:bg-slate-800 text-blue-300 font-semibold flex items-center gap-1.5">✏️ Edit Profil</button>
+                            <button type="button" onclick="resetProfilAnggota(${idx})" class="w-full px-3 py-2 hover:bg-rose-950/70 text-rose-300 font-semibold flex items-center gap-1.5 border-t border-slate-800">🗑️ Reset</button>
+                        </div>
+                    </div>` : ''}
+
+                    <div onclick="if(anggotaList[${idx}].foto) bukaFotoFullscreen(anggotaList[${idx}].foto, anggotaList[${idx}].nama || 'Anggota ${idx + 1}')"
+                         class="w-28 h-28 rounded-2xl bg-slate-950 border-2 ${m.foto ? 'border-pink-500/50 cursor-pointer hover:scale-105 transition' : 'border-dashed border-slate-700'} overflow-hidden flex items-center justify-center relative"
+                         title="${m.foto ? 'Klik untuk lihat foto ukuran penuh' : ''}">
                         ${m.foto
                             ? `<img src="${m.foto}" alt="Foto Anggota ${idx + 1}" class="w-full h-full object-cover">`
                             : `<div class="text-center text-gray-600 text-[10px] p-2"><span class="text-2xl block mb-1">👤</span><span>Belum ada foto</span></div>`
                         }
                     </div>
-                    <input type="file" id="anggotaFotoInput_${idx}" accept="image/*" class="hidden" onchange="uploadFotoAnggota(${idx}, event)">
-                    <button type="button" onclick="document.getElementById('anggotaFotoInput_${idx}').click()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-pink-300 border border-slate-700 text-[11px] font-bold transition">
-                        📷 Upload Foto Profil
-                    </button>
-                    <div class="w-full space-y-2 text-left pt-2 border-t border-slate-800/80">
-                        <div>
-                            <label class="text-[10px] text-gray-400 font-semibold block mb-0.5">Nama Lengkap (Anggota ${idx + 1})</label>
-                            <input type="text" id="anggotaNama_${idx}" value="${(m.nama || '').replace(/"/g, '&quot;')}" placeholder="Isi nama lengkap..." class="w-full bg-slate-950 text-white rounded-xl px-3 py-2 border border-slate-700 text-xs focus:outline-none focus:border-pink-500">
+
+                    ${isEditing ? `
+                        <input type="file" id="anggotaFotoInput_${idx}" accept="image/*" class="hidden" onchange="uploadFotoAnggota(${idx}, event)">
+                        <button type="button" onclick="document.getElementById('anggotaFotoInput_${idx}').click()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-pink-300 border border-slate-700 text-[11px] font-bold transition">
+                            📷 Upload Foto Profil
+                        </button>
+                        <div class="w-full space-y-2 text-left pt-2 border-t border-slate-800/80">
+                            <div>
+                                <label class="text-[10px] text-gray-400 font-semibold block mb-0.5">Nama Lengkap (Anggota ${idx + 1})</label>
+                                <input type="text" id="anggotaNama_${idx}" value="${(m.nama || '').replace(/"/g, '&quot;')}" placeholder="Isi nama lengkap..." class="w-full bg-slate-950 text-white rounded-xl px-3 py-2 border border-slate-700 text-xs focus:outline-none focus:border-pink-500">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 font-semibold block mb-0.5">NPM</label>
+                                <input type="text" id="anggotaNpm_${idx}" value="${(m.npm || '').replace(/"/g, '&quot;')}" placeholder="Isi NPM..." class="w-full bg-slate-950 text-white rounded-xl px-3 py-2 border border-slate-700 text-xs focus:outline-none focus:border-pink-500">
+                            </div>
                         </div>
-                        <div>
-                            <label class="text-[10px] text-gray-400 font-semibold block mb-0.5">NPM</label>
-                            <input type="text" id="anggotaNpm_${idx}" value="${(m.npm || '').replace(/"/g, '&quot;')}" placeholder="Isi NPM..." class="w-full bg-slate-950 text-white rounded-xl px-3 py-2 border border-slate-700 text-xs focus:outline-none focus:border-pink-500">
+                        <button type="button" onclick="simpanProfilAnggota(${idx})" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white py-2 rounded-xl text-xs font-bold transition shadow-md">
+                            💾 Simpan Profil
+                        </button>
+                    ` : `
+                        <div class="w-full pt-2 border-t border-slate-800/80 space-y-1">
+                            <p class="text-sm font-bold text-white">${m.nama || '-'}</p>
+                            <p class="text-xs font-mono text-pink-300">NPM: ${m.npm || '-'}</p>
                         </div>
-                    </div>
-                    <button type="button" onclick="simpanProfilAnggota(${idx})" class="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white py-2 rounded-xl text-xs font-bold transition shadow-md">
-                        💾 Simpan Profil
-                    </button>
+                    `}
                 </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function uploadFotoAnggota(idx, e) {
@@ -4951,7 +5116,8 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             const ytWrap = document.getElementById('ytPlayerWrapper');
             const ytIframe = document.getElementById('ytIframePlayer');
 
-            if (box) box.classList.remove('hidden');
+            const emptyEl = document.getElementById('musicPlayerEmptyState');
+            if (emptyEl) emptyEl.classList.add('hidden');
 
             if (type === 'youtube') {
                 const found = ytMusicList.find(y => y._key === id);
@@ -4992,7 +5158,11 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             const badge = document.getElementById('musicStatusBadge');
             if (audioEl) { audioEl.pause(); audioEl.src = ''; }
             if (ytIframe) ytIframe.src = '';
-            if (box) box.classList.add('hidden');
+            const emptyEl = document.getElementById('musicPlayerEmptyState');
+            if (emptyEl) emptyEl.classList.remove('hidden');
+            if (audioEl) audioEl.classList.add('hidden');
+            const ytWrap = document.getElementById('ytPlayerWrapper');
+            if (ytWrap) ytWrap.classList.add('hidden');
             if (badge) {
                 badge.innerText = "Tidak ada lagu diputar";
                 badge.className = "text-[11px] px-3 py-1 rounded-full bg-slate-800 text-gray-400 border border-slate-700 font-semibold";
@@ -5017,6 +5187,170 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
         window.putarMusikItem = putarMusikItem;
         window.stopPemutarMusik = stopPemutarMusik;
         window.hapusMusikPermanen = hapusMusikPermanen;
+
+
+        // ================= HISTORY FOTO CNN & LSTM (TERSIMPAN DI WEB) + EDIT KHUSUS ADMIN =================
+        let cnnUploadHistory = [];
+        let lstmUploadHistory = [];
+        try { cnnUploadHistory = JSON.parse(localStorage.getItem('selada_cnn_upload_history') || '[]'); } catch (e) { cnnUploadHistory = []; }
+        try { lstmUploadHistory = JSON.parse(localStorage.getItem('selada_lstm_upload_history') || '[]'); } catch (e) { lstmUploadHistory = []; }
+
+        function simpanKeHistoryCnnDanLstm(res, imgBase64) {
+            const nowStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+            const fase = res.lebar_cm >= 20.0 ? "Siap Panen" : (res.lebar_cm >= 12.0 ? "Sedang / Hampir Siap Panen" : "Belum Siap Panen");
+            const dap = currentDap || actualDap || 12;
+            const matNow = parseFloat(((0.55 * (dap / 38) * 100) + (0.45 * res.skorPanen)).toFixed(1));
+            const matH4 = parseFloat(Math.min(99.9, matNow + (4 * 2.4)).toFixed(1));
+
+            cnnUploadHistory.unshift({
+                id: Date.now(),
+                waktu: nowStr,
+                foto: imgBase64 || '',
+                lebar_cm: res.lebar_cm,
+                skor: res.skorPanen,
+                fase: fase
+            });
+            if (cnnUploadHistory.length > 30) cnnUploadHistory = cnnUploadHistory.slice(0, 30);
+
+            lstmUploadHistory.unshift({
+                id: Date.now() + 1,
+                waktu: nowStr,
+                foto: imgBase64 || '',
+                dap: dap,
+                kematangan: matNow,
+                proyeksi_h4: matH4
+            });
+            if (lstmUploadHistory.length > 30) lstmUploadHistory = lstmUploadHistory.slice(0, 30);
+
+            try { localStorage.setItem('selada_cnn_upload_history', JSON.stringify(cnnUploadHistory)); } catch (e) {}
+            try { localStorage.setItem('selada_lstm_upload_history', JSON.stringify(lstmUploadHistory)); } catch (e) {}
+            renderCnnAndLstmHistoryTables();
+        }
+
+        function renderCnnAndLstmHistoryTables() {
+            const admin = isAdminUser();
+            const cnnBody = document.getElementById('cnnHistoryTableBody');
+            if (cnnBody) {
+                if (cnnUploadHistory.length === 0) {
+                    cnnBody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-gray-500 italic">Belum ada history upload foto CNN.</td></tr>';
+                } else {
+                    cnnBody.innerHTML = cnnUploadHistory.map((r, i) => `
+                        <tr class="hover:bg-slate-800/40 transition">
+                            <td class="py-2 px-3 font-bold text-gray-400">${i + 1}</td>
+                            <td class="py-2 px-3 text-gray-300 text-[11px]">${r.waktu}</td>
+                            <td class="py-2 px-3">
+                                ${r.foto ? `<img src="${r.foto}" onclick="bukaFotoFullscreen('${r.foto}', 'CNN #${i+1} (${r.waktu})')" class="w-12 h-12 rounded-lg object-cover border border-purple-500/40 cursor-pointer hover:scale-105 transition" title="Klik lihat foto penuh">` : '-'}
+                            </td>
+                            <td class="py-2 px-3 font-bold text-white">${r.lebar_cm} cm</td>
+                            <td class="py-2 px-3 font-semibold text-purple-300">${r.skor}%</td>
+                            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-emerald-300 border border-slate-700">${r.fase}</span></td>
+                            <td class="py-2 px-3 text-center">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    ${admin ? `<button onclick="editCnnHistoryAdmin(${r.id})" class="px-2 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-bold">✏️ Edit</button>` : ''}
+                                    <button onclick="hapusCnnHistory(${r.id})" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/20 text-[11px] font-bold">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            const lstmBody = document.getElementById('lstmHistoryTableBody');
+            if (lstmBody) {
+                if (lstmUploadHistory.length === 0) {
+                    lstmBody.innerHTML = '<tr><td colspan="7" class="py-4 text-center text-gray-500 italic">Belum ada history prediksi LSTM.</td></tr>';
+                } else {
+                    lstmBody.innerHTML = lstmUploadHistory.map((r, i) => `
+                        <tr class="hover:bg-slate-800/40 transition">
+                            <td class="py-2 px-3 font-bold text-gray-400">${i + 1}</td>
+                            <td class="py-2 px-3 text-gray-300 text-[11px]">${r.waktu}</td>
+                            <td class="py-2 px-3">
+                                ${r.foto ? `<img src="${r.foto}" onclick="bukaFotoFullscreen('${r.foto}', 'LSTM #${i+1} (${r.waktu})')" class="w-12 h-12 rounded-lg object-cover border border-blue-500/40 cursor-pointer hover:scale-105 transition" title="Klik lihat foto penuh">` : '-'}
+                            </td>
+                            <td class="py-2 px-3 font-bold text-cyan-300">Hari ke-${r.dap}</td>
+                            <td class="py-2 px-3 font-bold text-emerald-400">${r.kematangan}%</td>
+                            <td class="py-2 px-3 font-semibold text-blue-300">${r.proyeksi_h4}%</td>
+                            <td class="py-2 px-3 text-center">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    ${admin ? `<button onclick="editLstmHistoryAdmin(${r.id})" class="px-2 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/30 text-[11px] font-bold">✏️ Edit</button>` : ''}
+                                    <button onclick="hapusLstmHistory(${r.id})" class="px-2 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/20 text-[11px] font-bold">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+        }
+
+        function editBarisTabelAdmin(key) {
+            if (!isAdminUser()) return;
+            const row = riwayatTabel.find(r => r._key === key);
+            if (!row) return;
+            const newSuhu = prompt("Edit Suhu Udara (°C):", row.suhu);
+            if (newSuhu === null) return;
+            const newHum = prompt("Edit Kelembapan Udara (%):", row.kelembapan_udara);
+            if (newHum === null) return;
+            const newSoil = prompt("Edit Kelembapan Tanah (%):", row.kelembapan_tanah);
+            if (newSoil === null) return;
+            const soilNum = parseFloat(newSoil) || 0;
+            const newStatus = soilNum < 65 ? "Kering" : (soilNum <= 78 ? "Normal" : "Basah");
+            dbTabel.child(key).update({
+                suhu: parseFloat(newSuhu) || row.suhu,
+                kelembapan_udara: parseFloat(newHum) || row.kelembapan_udara,
+                kelembapan_tanah: soilNum,
+                statusTanah: newStatus
+            }).then(() => alert("✅ Data monitoring berhasil diperbarui oleh Admin!"));
+        }
+
+        function editCnnHistoryAdmin(id) {
+            if (!isAdminUser()) return;
+            const item = cnnUploadHistory.find(x => x.id === id);
+            if (!item) return;
+            const newLebar = prompt("Edit Lebar Daun (cm):", item.lebar_cm);
+            if (newLebar === null) return;
+            const newSkor = prompt("Edit Skor Kematangan (%):", item.skor);
+            if (newSkor === null) return;
+            item.lebar_cm = parseFloat(newLebar) || item.lebar_cm;
+            item.skor = parseFloat(newSkor) || item.skor;
+            item.fase = item.lebar_cm >= 20.0 ? "Siap Panen" : (item.lebar_cm >= 12.0 ? "Sedang / Hampir Siap Panen" : "Belum Siap Panen");
+            try { localStorage.setItem('selada_cnn_upload_history', JSON.stringify(cnnUploadHistory)); } catch (e) {}
+            renderCnnAndLstmHistoryTables();
+        }
+
+        function editLstmHistoryAdmin(id) {
+            if (!isAdminUser()) return;
+            const item = lstmUploadHistory.find(x => x.id === id);
+            if (!item) return;
+            const newDap = prompt("Edit Umur Tanaman (HST):", item.dap);
+            if (newDap === null) return;
+            const newMat = prompt("Edit Kematangan (%):", item.kematangan);
+            if (newMat === null) return;
+            item.dap = parseInt(newDap, 10) || item.dap;
+            item.kematangan = parseFloat(newMat) || item.kematangan;
+            item.proyeksi_h4 = parseFloat(Math.min(99.9, item.kematangan + (4 * 2.4)).toFixed(1));
+            try { localStorage.setItem('selada_lstm_upload_history', JSON.stringify(lstmUploadHistory)); } catch (e) {}
+            renderCnnAndLstmHistoryTables();
+        }
+
+        function hapusCnnHistory(id) {
+            if (!confirm("Hapus baris history CNN ini?")) return;
+            cnnUploadHistory = cnnUploadHistory.filter(x => x.id !== id);
+            try { localStorage.setItem('selada_cnn_upload_history', JSON.stringify(cnnUploadHistory)); } catch (e) {}
+            renderCnnAndLstmHistoryTables();
+        }
+
+        function hapusLstmHistory(id) {
+            if (!confirm("Hapus baris history LSTM ini?")) return;
+            lstmUploadHistory = lstmUploadHistory.filter(x => x.id !== id);
+            try { localStorage.setItem('selada_lstm_upload_history', JSON.stringify(lstmUploadHistory)); } catch (e) {}
+            renderCnnAndLstmHistoryTables();
+        }
+
+        window.editBarisTabelAdmin = editBarisTabelAdmin;
+        window.editCnnHistoryAdmin = editCnnHistoryAdmin;
+        window.editLstmHistoryAdmin = editLstmHistoryAdmin;
+        window.hapusCnnHistory = hapusCnnHistory;
+        window.hapusLstmHistory = hapusLstmHistory;
 
         window.onload = function() {
             checkAuth();
@@ -5048,6 +5382,7 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
             if (typeof renderHasilSimpanKamera === 'function') renderHasilSimpanKamera();
             if (typeof renderAnggotaCards === 'function') renderAnggotaCards();
             if (typeof muatAudioLokal === 'function') muatAudioLokal();
+            if (typeof renderCnnAndLstmHistoryTables === 'function') renderCnnAndLstmHistoryTables();
             try {
                 if (localStorage.getItem('selada_auto_10min') === 'true') {
                     toggleAuto10Menit(true);
