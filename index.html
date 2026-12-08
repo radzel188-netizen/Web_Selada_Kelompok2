@@ -441,6 +441,9 @@
                         <button id="btnRapikanDataAdmin" type="button" onclick="rapikanDataTanggalAktif()" class="hidden items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-lg shadow-amber-600/30 transition cursor-pointer" title="Khusus Admin: Rapikan & lengkapi tanggal yang sedang dibuka menjadi 64 data (07:30 - 18:00)">
                             <span>✨</span> <span>Rapikan Data (64)</span>
                         </button>
+                        <button id="btnBukaHalamanEditAdmin" type="button" onclick="bukaHalamanEditAdmin()" class="hidden items-center gap-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-lg shadow-cyan-600/30 transition cursor-pointer" title="Khusus Admin: Buka halaman edit data per tanggal">
+                            <span>✏️</span> <span>Halaman Edit</span>
+                        </button>
                         <button onclick="catatDataTabel()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
                             <span>📸</span> Ambil Data
                         </button>
@@ -1644,6 +1647,91 @@
             </div>
         </div>
 
+        <!-- ================= HALAMAN KHUSUS ADMIN: EDIT DATA TABEL PER TANGGAL ================= -->
+        <div id="sec-admin-edit" class="dashboard-section space-y-6 hidden">
+            <div class="glass p-6 rounded-3xl shadow-2xl border border-blue-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400 flex items-center gap-2">
+                        <span>✏️</span> Halaman Edit Data Tabel Monitoring
+                    </h2>
+                    <p class="text-xs text-gray-400 mt-0.5">Pilih tanggal tabel dan baris data yang ingin diedit. Perubahan langsung tersimpan ke Firebase Cloud.</p>
+                </div>
+                <button type="button" onclick="pilihDashboard('sec-baris1')" class="bg-slate-800 hover:bg-slate-700 text-gray-200 px-4 py-2.5 rounded-xl text-xs font-bold border border-slate-600 transition flex items-center gap-2 cursor-pointer self-start md:self-auto">
+                    <span>←</span> Kembali ke Monitoring
+                </button>
+            </div>
+
+            <!-- Form Edit Baris Terpilih -->
+            <div class="glass p-6 rounded-3xl shadow-2xl border border-emerald-500/30 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-700/60">
+                    <h3 class="text-base font-bold text-emerald-400 flex items-center gap-2">
+                        <span>🛠️</span> Editor Data Baris Terpilih
+                    </h3>
+                    <span id="adminEditRowBadge" class="text-[11px] font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">
+                        Belum ada baris dipilih
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800">
+                        <span class="text-[10px] text-gray-400 uppercase font-bold block">Jadwal (Tanggal &amp; Waktu)</span>
+                        <p id="adminEditInfoWaktu" class="text-sm font-mono font-bold text-gray-200 mt-1">-</p>
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800">
+                        <span class="text-[10px] text-gray-400 uppercase font-bold block">Suhu Udara</span>
+                        <p id="adminEditInfoSuhu" class="text-sm font-bold text-blue-400 mt-1">- °C</p>
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-2xl border border-slate-800">
+                        <span class="text-[10px] text-gray-400 uppercase font-bold block">Kelembapan Udara</span>
+                        <p id="adminEditInfoHum" class="text-sm font-bold text-cyan-300 mt-1">- %</p>
+                    </div>
+                    <div class="bg-slate-900/70 p-3.5 rounded-2xl border border-emerald-500/40">
+                        <label for="adminEditInputSoil" class="text-[10px] text-emerald-300 uppercase font-bold block">Kelembapan Tanah (%)</label>
+                        <input id="adminEditInputSoil" type="number" step="0.1" min="0" max="100" oninput="previewAdminEditSoilFormula()" class="mt-1 w-full bg-slate-950 border border-emerald-500/40 rounded-xl px-3 py-1.5 text-sm font-bold text-emerald-300 focus:outline-none focus:border-emerald-400" placeholder="0 - 100">
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-800/80">
+                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <span class="text-gray-400 font-semibold">Hasil Rumus Otomatis:</span>
+                        <span id="adminEditPreviewStatus" class="px-2.5 py-1 rounded-lg bg-slate-800 text-gray-300 font-bold border border-slate-700">Kondisi: -</span>
+                        <span id="adminEditPreviewPompa" class="px-2.5 py-1 rounded-lg bg-slate-800 text-gray-300 font-bold border border-slate-700">Pompa: -</span>
+                        <span class="text-[10px] text-gray-500">(&lt;65% Kering/ON • 65–78% Normal/OFF • &gt;78% Basah/OFF)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="simpanAdminEditBaris()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition cursor-pointer flex items-center gap-1.5">
+                            <span>💾</span> Simpan Perubahan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pilih Tanggal & Daftar Baris Tabel -->
+            <div class="glass p-6 rounded-3xl shadow-2xl border border-slate-700/70 space-y-4">
+                <div class="flex flex-wrap items-center gap-2" id="adminEditDateTabs">
+                    <span class="text-[11px] text-gray-400 font-semibold">📅 Pilih Tanggal Tabel:</span>
+                </div>
+
+                <div class="overflow-x-auto overflow-y-auto max-h-96 rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs text-gray-300">
+                        <thead class="bg-slate-900/95 text-gray-400 uppercase text-[11px] font-bold border-b border-slate-800 sticky top-0 z-10">
+                            <tr>
+                                <th class="py-3 px-4">No</th>
+                                <th class="py-3 px-4">Jadwal (Tanggal &amp; Waktu)</th>
+                                <th class="py-3 px-4">Suhu (°C)</th>
+                                <th class="py-3 px-4">Kelembapan Udara</th>
+                                <th class="py-3 px-4">Kelembapan Tanah</th>
+                                <th class="py-3 px-4">Kondisi Tanah</th>
+                                <th class="py-3 px-4">Status Pompa</th>
+                                <th class="py-3 px-4 text-center">Pilih Edit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminEditTableBody" class="divide-y divide-slate-800/60 font-mono text-xs"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         </main>
     </div>
 
@@ -1800,6 +1888,16 @@
                         btnRapikan.classList.remove('flex');
                     }
                 }
+                const btnBukaEdit = document.getElementById('btnBukaHalamanEditAdmin');
+                if (btnBukaEdit) {
+                    if (isAdminUser()) {
+                        btnBukaEdit.classList.remove('hidden');
+                        btnBukaEdit.classList.add('flex');
+                    } else {
+                        btnBukaEdit.classList.add('hidden');
+                        btnBukaEdit.classList.remove('flex');
+                    }
+                }
             } else {
                 const btnTopLogout = document.getElementById('btnAdminTopLogout');
                 if (btnTopLogout) {
@@ -1810,6 +1908,11 @@
                 if (btnRapikan) {
                     btnRapikan.classList.add('hidden');
                     btnRapikan.classList.remove('flex');
+                }
+                const btnBukaEdit = document.getElementById('btnBukaHalamanEditAdmin');
+                if (btnBukaEdit) {
+                    btnBukaEdit.classList.add('hidden');
+                    btnBukaEdit.classList.remove('flex');
                 }
                 if (modal) {
                     modal.style.setProperty('display', 'flex', 'important');
@@ -1910,7 +2013,7 @@
         function pilihDashboard(targetId) {
             if (isDrawerOpen) toggleSidebarMenu();
 
-            const sections = ['sec-baris1', 'sec-baris2', 'sec-baris3', 'sec-baris4', 'sec-anggota', 'sec-pengaturan'];
+            const sections = ['sec-baris1', 'sec-baris2', 'sec-baris3', 'sec-baris4', 'sec-anggota', 'sec-pengaturan', 'sec-admin-edit'];
 
             // Reset gaya semua tab navigasi (desktop & drawer)
             document.querySelectorAll('.nav-item').forEach(btn => {
@@ -1920,7 +2023,10 @@
             if (targetId === 'semua') {
                 sections.forEach(id => {
                     const sec = document.getElementById(id);
-                    if (sec) sec.classList.remove('hidden');
+                    if (sec) {
+                        if (id === 'sec-admin-edit') sec.classList.add('hidden');
+                        else sec.classList.remove('hidden');
+                    }
                 });
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
@@ -2838,6 +2944,10 @@
             }
 
             renderTabel();
+            if (typeof renderAdminEditPage === 'function') {
+                const editSec = document.getElementById('sec-admin-edit');
+                if (editSec && !editSec.classList.contains('hidden')) renderAdminEditPage();
+            }
             updateTableHistoryCharts();
 
             // Hitung umur tanaman aktual berdasarkan tanggal data paling awal di Cloud Firebase
@@ -5379,24 +5489,147 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
         }
         window.rapikanDataTanggalAktif = rapikanDataTanggalAktif;
 
-        function editBarisTabelAdmin(key) {
+        let adminEditDateKey = 'LATEST';
+        let adminEditSelectedKey = null;
+
+        function bukaHalamanEditAdmin(key = null) {
             if (!isAdminUser()) return;
-            const row = riwayatTabel.find(r => r._key === key);
+            if (key) {
+                const row = riwayatTabel.find(r => r._key === key);
+                if (row) {
+                    adminEditSelectedKey = key;
+                    adminEditDateKey = getDateKeyFromRow(row);
+                }
+            } else if (selectedTabelDateKey && selectedTabelDateKey !== 'ALL') {
+                adminEditDateKey = selectedTabelDateKey;
+            }
+            renderAdminEditPage();
+            pilihDashboard('sec-admin-edit');
+        }
+
+        function pilihTanggalAdminEdit(dateKey) {
+            adminEditDateKey = dateKey;
+            adminEditSelectedKey = null;
+            renderAdminEditPage();
+        }
+
+        function pilihBarisAdminEdit(key) {
+            adminEditSelectedKey = key;
+            renderAdminEditPage();
+        }
+
+        function previewAdminEditSoilFormula() {
+            const inp = document.getElementById('adminEditInputSoil');
+            const stEl = document.getElementById('adminEditPreviewStatus');
+            const pmEl = document.getElementById('adminEditPreviewPompa');
+            if (!inp || !stEl || !pmEl) return;
+            const val = parseFloat(inp.value);
+            if (isNaN(val)) {
+                stEl.innerText = 'Kondisi: -';
+                pmEl.innerText = 'Pompa: -';
+                return;
+            }
+            const autoStatus = val < 65 ? "Kering" : (val <= 78 ? "Normal" : "Basah");
+            const autoPompa = val < 65 ? "ON (Menyiram)" : "OFF (Standby)";
+            stEl.innerText = `Kondisi: ${autoStatus}`;
+            stEl.className = `px-2.5 py-1 rounded-lg font-bold border ${autoStatus === 'Kering' ? 'bg-orange-900/40 text-orange-300 border-orange-500/40' : (autoStatus === 'Normal' ? 'bg-emerald-900/40 text-emerald-300 border-emerald-500/40' : 'bg-blue-900/40 text-blue-300 border-blue-500/40')}`;
+            pmEl.innerText = `Pompa: ${autoPompa}`;
+            pmEl.className = `px-2.5 py-1 rounded-lg font-bold border ${autoPompa.includes('ON') ? 'bg-emerald-900/40 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-gray-300 border-slate-700'}`;
+        }
+
+        function renderAdminEditPage() {
+            const tabsEl = document.getElementById('adminEditDateTabs');
+            const tbodyEl = document.getElementById('adminEditTableBody');
+            if (!tabsEl || !tbodyEl) return;
+
+            if (!riwayatTabel || riwayatTabel.length === 0) {
+                tabsEl.innerHTML = '<span class="text-[11px] text-gray-400 font-semibold">📅 Pilih Tanggal Tabel: Belum ada data</span>';
+                tbodyEl.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-gray-500">Belum ada data pada tabel.</td></tr>';
+                return;
+            }
+
+            const dateCounts = {};
+            const orderedDates = [];
+            riwayatTabel.forEach(r => {
+                const dk = getDateKeyFromRow(r);
+                if (!dateCounts[dk]) {
+                    dateCounts[dk] = 0;
+                    orderedDates.push(dk);
+                }
+                dateCounts[dk]++;
+            });
+
+            if (adminEditDateKey === 'LATEST' || !dateCounts[adminEditDateKey]) {
+                adminEditDateKey = orderedDates[orderedDates.length - 1];
+            }
+
+            let tabsHtml = '<span class="text-[11px] text-gray-400 font-semibold mr-1">📅 Pilih Tanggal Tabel:</span>';
+            orderedDates.forEach(dk => {
+                const active = (adminEditDateKey === dk);
+                const cls = active
+                    ? 'px-3 py-1 rounded-xl text-[11px] font-bold bg-blue-600 text-white border border-blue-400 shadow-md cursor-pointer'
+                    : 'px-3 py-1 rounded-xl text-[11px] font-semibold bg-slate-800/80 hover:bg-slate-700 text-gray-300 border border-slate-700 transition cursor-pointer';
+                tabsHtml += `<button type="button" onclick="pilihTanggalAdminEdit('${dk}')" class="${cls}">${formatDateKeyLabel(dk)} (${dateCounts[dk]})</button>`;
+            });
+            tabsEl.innerHTML = tabsHtml;
+
+            const filteredRows = riwayatTabel.filter(r => getDateKeyFromRow(r) === adminEditDateKey);
+            if (!adminEditSelectedKey || !filteredRows.some(r => r._key === adminEditSelectedKey)) {
+                adminEditSelectedKey = filteredRows.length > 0 ? filteredRows[0]._key : null;
+            }
+
+            const selectedIdx = filteredRows.findIndex(r => r._key === adminEditSelectedKey);
+            const selectedRow = selectedIdx >= 0 ? filteredRows[selectedIdx] : null;
+
+            if (selectedRow) {
+                if (document.getElementById('adminEditRowBadge')) document.getElementById('adminEditRowBadge').innerText = `No. ${selectedIdx + 1} • ${formatDateKeyLabel(adminEditDateKey)}`;
+                if (document.getElementById('adminEditInfoWaktu')) document.getElementById('adminEditInfoWaktu').innerText = selectedRow.waktu || '-';
+                if (document.getElementById('adminEditInfoSuhu')) document.getElementById('adminEditInfoSuhu').innerText = `${selectedRow.suhu} °C`;
+                if (document.getElementById('adminEditInfoHum')) document.getElementById('adminEditInfoHum').innerText = `${selectedRow.kelembapan_udara} %`;
+                const inp = document.getElementById('adminEditInputSoil');
+                if (inp) inp.value = selectedRow.kelembapan_tanah;
+                previewAdminEditSoilFormula();
+            }
+
+            tbodyEl.innerHTML = '';
+            filteredRows.forEach((row, idx) => {
+                const isSelected = (row._key === adminEditSelectedKey);
+                const tr = document.createElement('tr');
+                tr.className = isSelected ? 'bg-blue-950/50 border-l-4 border-l-cyan-400 transition' : 'hover:bg-slate-800/40 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-gray-400">${idx + 1}</td>
+                    <td class="py-3 px-4 text-gray-200">${row.waktu}</td>
+                    <td class="py-3 px-4 text-blue-400 font-semibold">${row.suhu} °C</td>
+                    <td class="py-3 px-4 text-cyan-300">${row.kelembapan_udara} %</td>
+                    <td class="py-3 px-4 text-emerald-400 font-semibold">${row.kelembapan_tanah} %</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${row.statusTanah === 'Kering' ? 'bg-orange-900/40 text-orange-400 border border-orange-500/30' : (row.statusTanah === 'Normal' ? 'bg-emerald-900/40 text-emerald-400 border border-emerald-500/30' : 'bg-blue-900/40 text-blue-400 border border-blue-500/30')}">${row.statusTanah}</span></td>
+                    <td class="py-3 px-4 font-bold ${row.statusPompa && row.statusPompa.includes('ON') ? 'text-emerald-400' : 'text-gray-400'}">${row.statusPompa}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button type="button" onclick="pilihBarisAdminEdit('${row._key}')" class="${isSelected ? 'bg-cyan-600 text-white' : 'bg-blue-500/15 hover:bg-blue-600 text-blue-300 hover:text-white'} px-3 py-1 rounded-lg border border-blue-500/30 transition text-xs font-bold cursor-pointer">
+                            ${isSelected ? '✓ Sedang Diedit' : '✏️ Pilih Edit'}
+                        </button>
+                    </td>
+                `;
+                tbodyEl.appendChild(tr);
+            });
+        }
+
+        function simpanAdminEditBaris() {
+            if (!isAdminUser() || !adminEditSelectedKey) return;
+            const row = riwayatTabel.find(r => r._key === adminEditSelectedKey);
             if (!row) return;
-            const newSoil = prompt("Edit Kelembapan Tanah (%):\n(Otomatis hitung Kondisi Tanah & Status Pompa: <65% Kering/ON, 65-78% Normal/OFF, >78% Basah/OFF)", row.kelembapan_tanah);
-            if (newSoil === null) return;
-            const soilNum = parseFloat(newSoil);
+            const inp = document.getElementById('adminEditInputSoil');
+            const soilNum = parseFloat(inp ? inp.value : '');
             if (isNaN(soilNum)) return alert("⚠️ Masukkan angka kelembapan tanah yang valid!");
 
             const autoStatus = soilNum < 65 ? "Kering" : (soilNum <= 78 ? "Normal" : "Basah");
             const autoPompa = soilNum < 65 ? "ON (Menyiram)" : "OFF (Standby)";
 
-            dbTabel.child(key).update({
+            dbTabel.child(adminEditSelectedKey).update({
                 kelembapan_tanah: soilNum,
                 statusTanah: autoStatus,
                 statusPompa: autoPompa
             }).then(() => {
-                // Ikut perbarui tampilan LSTM & CNN secara langsung TANPA menyimpan ke tabel history foto
                 const updatedSensor = { suhu: row.suhu, kelembapan_udara: row.kelembapan_udara, kelembapan_tanah: soilNum };
                 if (typeof jalankanPrediksiLSTMRealtime === 'function') {
                     jalankanPrediksiLSTMRealtime(updatedSensor, typeof lastCnnAnalysis !== 'undefined' ? lastCnnAnalysis : null, true);
@@ -5405,9 +5638,22 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
                     cnnChart.data.datasets[0].data[0] = soilNum;
                     cnnChart.update();
                 }
-                alert(`✅ Kelembapan Tanah diperbarui menjadi ${soilNum}% (${autoStatus} | Pompa: ${autoPompa})!\nTampilan LSTM & CNN ikut tersinkron (tanpa masuk history foto).`);
+                alert(`✅ Kelembapan Tanah diperbarui menjadi ${soilNum}% (${autoStatus} | Pompa: ${autoPompa})!`);
+            }).catch(err => {
+                alert("❌ Gagal menyimpan perubahan: " + err.message);
             });
         }
+
+        function editBarisTabelAdmin(key) {
+            if (!isAdminUser()) return;
+            bukaHalamanEditAdmin(key);
+        }
+
+        window.bukaHalamanEditAdmin = bukaHalamanEditAdmin;
+        window.pilihTanggalAdminEdit = pilihTanggalAdminEdit;
+        window.pilihBarisAdminEdit = pilihBarisAdminEdit;
+        window.previewAdminEditSoilFormula = previewAdminEditSoilFormula;
+        window.simpanAdminEditBaris = simpanAdminEditBaris;
 
         function editCnnHistoryAdmin(id) {
             if (!isAdminUser()) return;
