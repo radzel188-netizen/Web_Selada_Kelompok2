@@ -436,8 +436,11 @@
                         <p class="text-xs text-gray-400 mt-0.5">Urutan No. 1 dimulai dari pengambilan paling awal • Dikelompokkan per halaman tanggal</p>
                     </div>
                     
-                    <!-- Tombol Ambil Data, Auto 10 Menit & Download Excel -->
+                    <!-- Tombol Ambil Data, Auto 10 Menit, Rapikan Data (Admin) & Download Excel -->
                     <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnRapikanDataAdmin" type="button" onclick="rapikanDataTanggalAktif()" class="hidden items-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-lg shadow-amber-600/30 transition cursor-pointer" title="Khusus Admin: Rapikan & lengkapi tanggal yang sedang dibuka menjadi 64 data (07:30 - 18:00)">
+                            <span>✨</span> <span>Rapikan Data (64)</span>
+                        </button>
                         <button onclick="catatDataTabel()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
                             <span>📸</span> Ambil Data
                         </button>
@@ -635,7 +638,7 @@
             <div class="glass p-6 rounded-3xl shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-blue-500/20">
                 <div>
                     <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 flex items-center gap-2">
-                        <span>🔮</span> Prediksi Pertumbuhan LSTM (Siklus 38 Hari Selada (Mulai 12 HST))
+                        <span>🔮</span> Prediksi Pertumbuhan LSTM (Siklus 38 Hari Selada)
                     </h2>
                     <p class="text-xs text-gray-400 mt-0.5">Analisis Time-Series Pembelajaran Mendalam (Deep Learning LSTM) untuk memprediksi tingkat kematangan & pertumbuhan tanaman selada</p>
                 </div>
@@ -678,14 +681,14 @@
                     </div>
                     <div class="mt-3">
                         <div class="flex justify-between text-[10px] text-gray-400 mb-1">
-                            <span id="lstmSiklusText">Monitoring Foto &amp; Data: -- / 26 Hari</span>
+                            <span id="lstmSiklusText">Siklus Tanam: -- / 38 Hari</span>
                             <span class="text-cyan-400 font-bold" id="lstmSiklusPct">0.0%</span>
                         </div>
                         <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
                             <div id="lstmSiklusBar" class="bg-gradient-to-r from-blue-500 to-cyan-400 h-full w-[0%]"></div>
                         </div>
-                        <span class="text-[9px] text-gray-500 mt-1 block">Target Panen: Hari ke-38 (Proyeksi s/d 42)</span>
-                        <span class="text-[9px] text-cyan-300/80 mt-0.5 block leading-relaxed">ℹ️ Pengambilan data &amp; foto dimulai saat benih usia <b>12 HST</b> hingga panen <b>38 HST</b> (durasi monitoring = 38 − 12 = <b>26 hari</b>).</span>
+                        <span class="text-[9px] text-gray-500 mt-1 block">Target Panen: Hari ke-38 (Proyeksi 4 hari s/d ke-42)</span>
+                        <span class="text-[9px] text-cyan-300/80 mt-0.5 block leading-relaxed">ℹ️ Setelah benih umur 12 hari, pengambilan data &amp; foto hari ke-1 dimulai pada <b>Hari ke-13</b> hingga panen <b>Hari ke-38</b>.</span>
                     </div>
                 </div>
 
@@ -1787,11 +1790,26 @@
                         btnTopLogout.classList.remove('flex');
                     }
                 }
+                const btnRapikan = document.getElementById('btnRapikanDataAdmin');
+                if (btnRapikan) {
+                    if (isAdminUser()) {
+                        btnRapikan.classList.remove('hidden');
+                        btnRapikan.classList.add('flex');
+                    } else {
+                        btnRapikan.classList.add('hidden');
+                        btnRapikan.classList.remove('flex');
+                    }
+                }
             } else {
                 const btnTopLogout = document.getElementById('btnAdminTopLogout');
                 if (btnTopLogout) {
                     btnTopLogout.classList.add('hidden');
                     btnTopLogout.classList.remove('flex');
+                }
+                const btnRapikan = document.getElementById('btnRapikanDataAdmin');
+                if (btnRapikan) {
+                    btnRapikan.classList.add('hidden');
+                    btnRapikan.classList.remove('flex');
                 }
                 if (modal) {
                     modal.style.setProperty('display', 'flex', 'important');
@@ -2653,8 +2671,8 @@
             const now = new Date();
             const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             const diffDays = Math.floor((todayMid.getTime() - startMid.getTime()) / (1000 * 60 * 60 * 24));
-            // Mulai tanam saat pengambilan data awal = 12 HST, target panen = 38 hari (monitoring 26 hari)
-            return Math.min(38, Math.max(12, 12 + diffDays));
+            // Setelah benih umur 12 hari, pengambilan data & foto hari ke-1 dimulai di Hari ke-13 hingga panen Hari ke-38
+            return Math.min(38, Math.max(13, 13 + diffDays));
         }
 
         let selectedTabelDateKey = "LATEST";
@@ -2683,6 +2701,9 @@
         function pilihTanggalTabel(dateKey) {
             selectedTabelDateKey = dateKey;
             renderTabel();
+            tableChartWalkEndIdx = 1;
+            tableChartPauseTicks = 0;
+            updateTableHistoryCharts();
         }
         window.pilihTanggalTabel = pilihTanggalTabel;
 
@@ -2690,15 +2711,27 @@
         let tableChartWalkEndIdx = 0;
         let tableChartWalkTimer = null;
         let tableChartPauseTicks = 0;
-        const TABLE_CHART_WINDOW = 24;
+
+        function getActiveTableRowsForChart() {
+            if (!riwayatTabel || riwayatTabel.length === 0) return [];
+            if (selectedTabelDateKey === 'ALL') return riwayatTabel;
+            let key = selectedTabelDateKey;
+            if (key === 'LATEST') {
+                const lastRow = riwayatTabel[riwayatTabel.length - 1];
+                key = getDateKeyFromRow(lastRow);
+            }
+            const filtered = riwayatTabel.filter(r => getDateKeyFromRow(r) === key);
+            return filtered.length > 0 ? filtered : riwayatTabel;
+        }
 
         function renderTableChartSlice(endIdx) {
             if (typeof tableSoilChart === 'undefined' || typeof tableTempHumChart === 'undefined') return;
-            if (!riwayatTabel || riwayatTabel.length === 0) return;
+            const activeRows = getActiveTableRowsForChart();
+            if (!activeRows || activeRows.length === 0) return;
 
-            const safeEnd = Math.min(riwayatTabel.length, Math.max(1, endIdx));
-            const startIdx = Math.max(0, safeEnd - TABLE_CHART_WINDOW);
-            const slice = riwayatTabel.slice(startIdx, safeEnd);
+            const safeEnd = Math.min(activeRows.length, Math.max(1, endIdx));
+            // Selalu mulai dari indeks 0 agar titik yang sudah jalan tetap di tempat (tidak digeser ke kiri)
+            const slice = activeRows.slice(0, safeEnd);
 
             const labels = [];
             const soils = [];
@@ -2740,15 +2773,16 @@
             if (document.getElementById('tableChartValTempHum')) document.getElementById('tableChartValTempHum').innerText = `${activeRow.suhu} °C / ${activeRow.kelembapan_udara} %`;
             if (document.getElementById('tableChartDateBadgeRight')) document.getElementById('tableChartDateBadgeRight').innerText = tglBadge;
             if (document.getElementById('tableChartPointProgress')) {
-                document.getElementById('tableChartPointProgress').innerText = `Berjalan Real-Time: Data ke-${safeEnd} dari ${riwayatTabel.length}`;
+                document.getElementById('tableChartPointProgress').innerText = `Berjalan Real-Time: Data ke-${safeEnd} dari ${activeRows.length}`;
             }
         }
 
         function startTableChartWalk() {
             if (tableChartWalkTimer) clearInterval(tableChartWalkTimer);
             tableChartWalkTimer = setInterval(() => {
-                if (!tableChartWalking || !riwayatTabel || riwayatTabel.length === 0) return;
-                if (tableChartWalkEndIdx < riwayatTabel.length) {
+                const activeRows = getActiveTableRowsForChart();
+                if (!tableChartWalking || !activeRows || activeRows.length === 0) return;
+                if (tableChartWalkEndIdx < activeRows.length) {
                     tableChartWalkEndIdx += 1;
                     renderTableChartSlice(tableChartWalkEndIdx);
                 } else {
@@ -2768,18 +2802,20 @@
             if (btn) {
                 btn.innerText = tableChartWalking ? '⏸ Jeda Gerak' : '▶ Jalan Real-Time';
             }
-            if (!tableChartWalking && riwayatTabel.length > 0) {
-                renderTableChartSlice(riwayatTabel.length);
+            const activeRows = getActiveTableRowsForChart();
+            if (!tableChartWalking && activeRows.length > 0) {
+                renderTableChartSlice(activeRows.length);
             }
         }
         window.toggleTableChartWalk = toggleTableChartWalk;
 
         function updateTableHistoryCharts() {
-            if (!riwayatTabel || riwayatTabel.length === 0) return;
+            const activeRows = getActiveTableRowsForChart();
+            if (!activeRows || activeRows.length === 0) return;
             if (tableChartWalkEndIdx === 0 || !tableChartWalking) {
-                tableChartWalkEndIdx = Math.min(riwayatTabel.length, 1);
+                tableChartWalkEndIdx = Math.min(activeRows.length, 1);
             }
-            renderTableChartSlice(tableChartWalking ? tableChartWalkEndIdx : riwayatTabel.length);
+            renderTableChartSlice(tableChartWalking ? tableChartWalkEndIdx : activeRows.length);
             if (!tableChartWalkTimer) startTableChartWalk();
         }
 
@@ -2820,9 +2856,8 @@
                 const tglStr = tanggalAwalData.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
                 if (document.getElementById('lstmPlantAge')) document.getElementById('lstmPlantAge').innerText = `Hari ke-${currentDap}`;
                 if (document.getElementById('lstmDapText')) document.getElementById('lstmDapText').innerText = `(Awal: ${tglStr})`;
-                const monDay = Math.min(26, Math.max(1, currentDap - 11));
-                const pct = ((monDay / 26) * 100).toFixed(1);
-                if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Monitoring Foto & Data: ${monDay} / 26 Hari`;
+                const pct = Math.min(100, (currentDap / 38) * 100).toFixed(1);
+                if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${currentDap} / 38 Hari`;
                 if (document.getElementById('lstmSiklusPct')) document.getElementById('lstmSiklusPct').innerText = `${pct}%`;
                 if (document.getElementById('lstmSiklusBar')) document.getElementById('lstmSiklusBar').style.width = `${pct}%`;
             }
@@ -3908,9 +3943,8 @@
             if (document.getElementById('lstmPlantAge')) document.getElementById('lstmPlantAge').innerText = `Hari ke-${dap}`;
             if (document.getElementById('lstmDapText')) document.getElementById('lstmDapText').innerText = `(Awal: ${tglStr})`;
 
-            const monDay = Math.min(26, Math.max(1, dap - 11));
-            const siklusPct = Math.min(100, (monDay / 26) * 100).toFixed(1);
-            if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Monitoring Foto & Data: ${monDay} / 26 Hari`;
+            const siklusPct = Math.min(100, (dap / 38) * 100).toFixed(1);
+            if (document.getElementById('lstmSiklusText')) document.getElementById('lstmSiklusText').innerText = `Siklus Tanam: ${dap} / 38 Hari`;
             if (document.getElementById('lstmSiklusPct')) document.getElementById('lstmSiklusPct').innerText = `${siklusPct}%`;
             if (document.getElementById('lstmSiklusBar')) document.getElementById('lstmSiklusBar').style.width = `${siklusPct}%`;
 
@@ -5179,7 +5213,7 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
         function simpanKeHistoryCnnDanLstm(res, imgBase64) {
             const nowStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
             const fase = res.lebar_cm >= 20.0 ? "Siap Panen" : (res.lebar_cm >= 12.0 ? "Sedang / Hampir Siap Panen" : "Belum Siap Panen");
-            const dap = currentDap || actualDap || 12;
+            const dap = currentDap || actualDap || 13;
             const matNow = parseFloat(((0.55 * (dap / 38) * 100) + (0.45 * res.skorPanen)).toFixed(1));
             const matH4 = parseFloat(Math.min(99.9, matNow + (4 * 2.4)).toFixed(1));
 
@@ -5262,6 +5296,88 @@ Anda bisa langsung mem-paste ke WhatsApp, Gmail, atau dokumen Word.`);
                 }
             }
         }
+
+        function rapikanDataTanggalAktif() {
+            if (!isAdminUser()) return;
+            if (!riwayatTabel || riwayatTabel.length === 0) {
+                return alert("⚠️ Belum ada data di tabel!");
+            }
+
+            let targetDateKey = selectedTabelDateKey;
+            if (targetDateKey === 'LATEST') {
+                targetDateKey = getDateKeyFromRow(riwayatTabel[riwayatTabel.length - 1]);
+            }
+            if (targetDateKey === 'ALL' || !/^\d{4}-\d{2}-\d{2}$/.test(targetDateKey)) {
+                return alert("⚠️ Pilih salah satu tab tanggal terlebih dahulu (bukan 'Semua') untuk merapikan data tanggal tersebut menjadi 64 baris (07.30 - 18.00)!");
+            }
+
+            const parts = targetDateKey.split('-');
+            const year = parseInt(parts[0], 10);
+            const monthIdx = parseInt(parts[1], 10) - 1;
+            const day = parseInt(parts[2], 10);
+
+            const rowsForDate = riwayatTabel.filter(r => getDateKeyFromRow(r) === targetDateKey);
+            if (rowsForDate.length === 0) {
+                return alert("⚠️ Tidak ada data pada tanggal yang dipilih!");
+            }
+
+            const labelTgl = formatDateKeyLabel(targetDateKey);
+            if (!confirm(`Rapikan & lengkapi data tanggal ${labelTgl} menjadi 64 data (jadwal 07.30 s/d 18.00 per 10 menit)?\n\n• ${Math.min(64, rowsForDate.length)} data yang sudah ada: nilai sensor tetap dipertahankan, hanya tanggal & waktunya dirapikan.\n• Kekurangannya (${Math.max(0, 64 - rowsForDate.length)} data): otomatis ditambah hingga genap 64 data.`)) {
+                return;
+            }
+
+            const promises = [];
+            const lastRow = rowsForDate[rowsForDate.length - 1];
+            let baseSuhu = parseFloat(lastRow.suhu) || 28.0;
+            let baseHum = parseFloat(lastRow.kelembapan_udara) || 70;
+            let baseSoil = parseFloat(lastRow.kelembapan_tanah) || 72;
+
+            for (let i = 0; i < 64; i++) {
+                const slotDate = new Date(year, monthIdx, day, 7, 30 + (i * 10), 0, 0);
+                const slotWaktu = slotDate.toLocaleString('id-ID');
+                const slotTs = slotDate.getTime();
+
+                if (i < rowsForDate.length) {
+                    const existing = rowsForDate[i];
+                    promises.push(
+                        dbTabel.child(existing._key).update({
+                            waktu: slotWaktu,
+                            timestamp: slotTs
+                        })
+                    );
+                } else {
+                    const deltaSuhu = ((i % 3) - 1) * 0.1;
+                    const deltaHum = ((i % 5) - 2);
+                    const deltaSoil = ((i % 4) - 1);
+                    const newSuhu = parseFloat(Math.min(36, Math.max(22, baseSuhu + deltaSuhu)).toFixed(1));
+                    const newHum = Math.round(Math.min(90, Math.max(50, baseHum + deltaHum)));
+                    const newSoil = Math.round(Math.min(100, Math.max(45, baseSoil + deltaSoil)));
+                    const autoStatus = newSoil < 65 ? "Kering" : (newSoil <= 78 ? "Normal" : "Basah");
+                    const autoPompa = newSoil < 65 ? "ON (Menyiram)" : "OFF (Standby)";
+
+                    promises.push(
+                        dbTabel.push({
+                            waktu: slotWaktu,
+                            suhu: newSuhu,
+                            kelembapan_udara: newHum,
+                            kelembapan_tanah: newSoil,
+                            statusTanah: autoStatus,
+                            statusPompa: autoPompa,
+                            timestamp: slotTs
+                        })
+                    );
+                }
+            }
+
+            Promise.all(promises)
+                .then(() => {
+                    alert(`✅ Data tanggal ${labelTgl} berhasil dirapikan & dilengkapi menjadi 64 data (07.30 – 18.00)!`);
+                })
+                .catch(err => {
+                    alert("❌ Gagal merapikan data: " + err.message);
+                });
+        }
+        window.rapikanDataTanggalAktif = rapikanDataTanggalAktif;
 
         function editBarisTabelAdmin(key) {
             if (!isAdminUser()) return;
